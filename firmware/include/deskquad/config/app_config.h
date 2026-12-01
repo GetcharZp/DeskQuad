@@ -21,7 +21,7 @@ namespace deskquad
 
         // 可选参数
         uint16_t httpPort;       // (可选) HTTP 服务端口，默认 80
-        float adcDividerRatio;   // (可选) 电池分压比，默认 8.4
+        float adcDividerRatio;   // (可选) 电池分压比，默认 8.5（75k/10k）
         float batteryMinVoltage; // (可选) 电量 0% 对应电压，默认 6.4
         float batteryMaxVoltage; // (可选) 电量 100% 对应电压，默认 8.4
         uint8_t adcWindowSize;   // (可选) ADC 滑动平均窗口，默认 10

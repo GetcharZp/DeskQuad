@@ -13,7 +13,8 @@ namespace deskquad
         cfg.weatherApiBase = "http://api.seniverse.com/v3/weather/daily.json?key=";
 
         cfg.httpPort          = 80;
-        cfg.adcDividerRatio   = 8.4f;
+        // R3=75k / R4=10k，分压比 (75+10)/10 = 8.5
+        cfg.adcDividerRatio   = 8.5f;
         cfg.batteryMinVoltage = 6.4f;
         cfg.batteryMaxVoltage = 8.4f;
         cfg.adcWindowSize     = 10;

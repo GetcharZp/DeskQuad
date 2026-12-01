@@ -1,0 +1,45 @@
+# 二进制文件统一按二进制处理
+#
+# 本仓库的 core.autocrlf=true（Windows）。如果 Git 把 PDF、图片或压缩包
+# 误判成文本，提交/检出时会做行尾转换，导致文件损坏、每次重新生成都产生
+# 整文件 diff，历史迅速膨胀。binary 宏等价于 -diff -merge -text：
+#   -text   不做行尾转换
+#   -diff   不按文本生成 diff
+#   -merge  不允许文本合并
+
+# 压缩包与文档
+*.zip          binary
+*.pdf          binary
+
+# 图片
+*.png          binary
+*.jpg          binary
+*.jpeg         binary
+*.gif          binary
+*.bmp          binary
+*.ico          binary
+*.webp         binary
+
+# 字体与音视频
+*.woff         binary
+*.woff2        binary
+*.ttf          binary
+*.otf          binary
+*.eot          binary
+*.wav          binary
+*.mp3          binary
+*.mp4          binary
+
+# 固件与编译产物（*.bin 已在 .gitignore，这里兜底）
+*.bin          binary
+*.elf          binary
+*.o            binary
+*.a            binary
+
+# 已压缩格式做 delta 收益很低。关闭后打包时直接整存，
+# 避免每改一版原理图/图片都在 pack 里多一份无效的 delta 尝试。
+*.zip          -delta
+*.pdf          -delta
+*.png          -delta
+*.jpg          -delta
+*.jpeg         -delta
