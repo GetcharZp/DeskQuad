@@ -10,6 +10,7 @@ Thumbs.db
 *.bin
 spiffs.bin
 idedata.json
+compile_commands.json
 
 *.log
 *.tmp
