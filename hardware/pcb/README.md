@@ -23,84 +23,73 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 板框 | 96.00 × 72.00 mm（4:3），2mm 倒角 |
+| 板框 | 96.00 × 58.00 mm（板底上移 14mm），2mm 倒角 |
 | 板层 | 2 层，1oz |
-| 安装孔 | 4 × 3.2mm NPTH，孔心 (5,5)/(91,5)/(5,67)/(91,67) |
-| 电池盒孔 | 2 × 3.2mm NPTH，孔心 (20,6)/(80,6) |
-| 器件 | 48 个 |
-| 网络 | 41 个 |
-| 走线 | 430 段，28 个过孔 |
+| 安装孔 | 4 × 3.2mm NPTH，孔心 (5,19)/(91,19)/(5,67)/(91,67) |
+| 器件 | 15 个 |
+| 网络 | 28 个 |
+| 走线 | 197 段，9 个过孔 |
 | DRC | 0 个错误 |
 
-电源走线加粗到 30mil（GND / 5V / VSYS / VBAT / VSW），3V3 与 CAM_3V3
-加粗到 15mil；空间不足的局部自动回退到 10–25mil。所有信号按 45° 自动布线。
+电源走线在自动布线后逐段加宽：`5V` 主干 30mil（局部 25/20mil），
+`GND` 主干 30mil（短支线 10–20mil），`3V3` 保持 20mil。空间不足的线段
+会退回原宽度，最终以 `pcb_Drc.check()` 为 0 为准。所有信号按 45° 自动布线。
 
 ### 2.1 布局分区
 
 - **右半区**：ESP32-S3 开发板插座，旋转 90°，UART Type-C 口贴住板子右边缘
-  （x≈96），天线端朝板内。模块本体（含天线凸出）占 x≈27–96、
-  y≈41–67。
-- **左上角**：OV2640 摄像头；INMP441 麦克风在摄像头右侧上方（约 20, 60），
-  2×3 排母，配套 C16/C17 在麦克风下方。
+  （x≈96），天线端朝板内。鹿小班 N16R8 模块板身 57.15 × 27.94mm，
+  含 USB/天线总长 63.611mm、总高 27.94mm，约占 x≈29–93、y≈40–68。
+- **左上角**：OV2640/OV5640 摄像头两组 1×9 排针，A 在右 (7.54, 50.5)、B 在左 (5.0, 50.5)，整体旋转 180°让镜头朝板外；模块板身 24 × 32mm；INMP441 两组 1×3 排针在 (22, 56.19/63.81)，
+  中心距 7.62mm。两者周围不再放磁珠、上拉和本地电容。
 - **左边、OV2640 正下方**：OLED 竖插（约 2.3, 31.6, rot270），1 脚在上、
-  4 脚在下，排针贴着左板边，屏幕朝板外；摄像头 I2C 上拉 R7/R8 在
-  摄像头右侧（约 14.5/18.5, 42）。
-- **右边缘下方**：MAX98357 功放（约 91, 17），配套 C18 在旁边。
-- **底部左侧**：J1 电池、F1 保险丝、J2 总开关、MP2315 降压。U2→L1→C4/C5
-  的开关回路集中在 (41–51, 19–29)；控制网络（R9 EN 上拉、R11 T 型反馈、
-  C21 VCC 去耦）贴在 U2 左侧，R10/C3 自举和 D1 补电二极管在 U2 上方，
-  输入电容 C1/C2/C24 在 U2 右侧，尽量缩短 IN/GND 与 BST/SW 回路。
-- **底部**：SERVO1–SERVO4 四路舵机，每路配 100µF + 100nF。
-- **5V 储能**：C22/C23（2 × 100µF SMD）替代原 1000µF 直插电解。
-- **背面**：底边两个 M3 孔预留给 2S 电池盒。
+  4 脚在下，排针贴着左板边，屏幕朝板外。
+- **右边缘下方**：MAX98357 功放（约 91, 31）；C3（10µF）在功放左侧
+  （约 87, 26）。
+- **底部左侧**：J1（5V 输入端子，约 12, 20）。没有 F1、J2、分压和输入电容。
+- **底部**：SERVO1–SERVO4 四路舵机；C1（100µF）和 C2（100nF）在
+  舵机接口左侧（约 47/55, 20–27），作为 5V 母线唯一的一组本地储能。
+- **背面**：没有电池盒孔；电源模块放在板外，用导线接 J1。
 
 麦克风和功放一左一右分开，减少扬声器对麦克风的回授；舵机接口集中在
 底部，四腿走线不会穿过音频/摄像头区域。
 
-> 5V 储能由 C22/C23（2 × 100µF SMD）替代原 C7 1000µF 直插电解；
-> OLED 模块一般自带 I2C 上拉，R5/R6 已删除。当前 BOM 里没有高个子
-> 通孔电解电容。
->
-> OLED 排针竖插在摄像头正下方，1 脚在上、4 脚在下
-> （GND→3V3→SCL→SDA），排针贴左板边，屏幕本体朝板外。竖插后模块
-> 本体主要悬在板子左侧，装配时用外壳或支架托住；如果要平贴在板内，
-> 先确认 27×27mm 模块的出线方向，避免顶到摄像头或 XT30。
->
-> INMP441 用 2×3 排母（LCSC C47552），按实物模块接线：
-> 1/2=GND、3=WS、4=3V3、5=BCLK、6=SD。
+> 电源模块不焊在底板上：J1 只接模块的 5V/GND，模块的 3.3V 输出不用，
+> 摄像头、OLED、麦克风都从 DevKitC-1 的 3V3 取电。
 
 ### 2.2 丝印
 
-顶层丝印只保留板名 `DeskQuad ©️ GetcharZp`（顶部居中）和插接件的 `1` 脚标记；
-底层丝印保留 `2S BATTERY BOX`、`2x M3 MOUNT`（左右镜像，从背面看是正的）。
-器件位号（`OV2640`、`OLED`、`SERVO1–4`、`MAX98357`、`ESP32-S3` 等）由封装自带，
-位置已在 EasyEDA 里逐个手工挪过，记录在
-[`pcb_silk.mjs`](pcb_silk.mjs)；位号和文字都按毫米坐标保存，单位与
-`place_pcb.mjs` 一致。
+顶层丝印只保留板名 `DeskQuad ©️ GetcharZp`（顶部居中）、插接件的 `1` 脚标记，
+以及 J1 旁边的 `5V IN` / `GND`。底层丝印不再有 `2S BATTERY BOX` 和
+`2x M3 MOUNT`。J2 删除后，原来的 `1` / `2` 标记也已通过
+`REMOVED_SILK` 清掉。
 
-原来额外加的 `USB`、`OLED`、`BAT 2S`、`PWR SW`、`5V 3A`、`SERVO1–4`、`CAM`、
-`MIC`、`2x3`、`AMP` 等功能文字，以及 J1 的 `B+` / `B-`、U2 的 `1` 脚标记
-已经删除：它们和位号重复，或者落在了不显眼的位置。重新生成 PCB 时不要再加回来，
-清单见 `pcb_silk.mjs` 的 `REMOVED_SILK`。
-
-保留 `1` 脚标记的接插件：ESP32-S3、OV2640、INMP441、MAX98357、OLED、J2
-（`1` / `2` 两个针脚都标了号）、SERVO1–SERVO4。插模块前仍按 1 脚标记核对。
+保留 `1` 脚标记的接插件：ESP32-S3、OV2640_A/B、INMP441_A/B、MAX98357、
+OLED、SERVO1–SERVO4。J1 是 5.08mm 两位端子，旁边有 `5V IN` 和 `GND`
+文字；接线前按文字和模块输出核对。
 
 ### 2.3 原理图排版
 
 原理图保持单页，分区框、模块位置和分区文字都写在
 [`build_schematic.mjs`](build_schematic.mjs)：
 
-- `SCHEMATIC_POSITIONS`：器件坐标，已按手动排版固化（ESP32-S3、摄像头、
-  四路舵机、显示/音频、电源区等）
+- `SCHEMATIC_POSITIONS`：器件坐标，已按手动排版固化
 - `SECTION_TEXTS`：分区文字位置
-- `SECTION_RECTS`：分区框；页面上已有手动画的框会保留，新页面会自动补画
+- `SECTION_RECTS`：分区框；现在每次生成都会先删除旧框再重画，
+  避免上一版的空框残留
 
-在 EasyEDA 里再手动挪器件后，把新坐标同步回 `SCHEMATIC_POSITIONS` 和
-`SECTION_TEXTS`，下次重新生成就不会回到默认网格。当前表里已经包含 2026-12-01
-手工微调过的 R2、C8、C9、C10、C17。未用引脚会自动打 NC
-标记；网络标签按引脚方向对齐（左侧引脚右对齐、右侧引脚左对齐，字号 6），
-避免长引脚名和 `GPIOx` 标签重叠。标题栏“审阅”填 `GetcharZp`，版本 1.1。
+现在只有 15 个器件：ESP32-S3、OV2640_A/B、J1、C1、C2、四路舵机、
+OLED、MAX98357、C3、INMP441_A/B。摄像头是两组 1×9，麦克风是两组 1×3
+（中心距 7.62mm）。当前手工排布：主控在顶部（585, 690），摄像头在左上
+（80/155, 475），电源区在右上（J1/C1/C2 约 840–1055, 470），舵机在
+中左一排（110–350, 330），显示/音频区在中部（OLED 345,460、MAX98357
+450,465、C3 535,465、INMP441_A/B 700,485/430）；原来的“储能/去耦”
+两个框已删除，电源框改成右上 360×175。标题栏“审阅”填 `GetcharZp`，版本 1.2。
+
+> 器件库里的 DevKitC-1 符号会把 RST、GPIO3、GPIO29/30、GPIO31-34、TX/RX
+> 放在画布外，MAX98357 的 NC 3/4 脚也在画布外。`repairSymbolPins()` 会把
+> 它们挪回符号旁边的正常列，否则导出的 PNG/PDF 会被拉高一倍，页面外还会
+> 留下 NC 标记。
 
 ## 3. 重新生成流程
 
@@ -132,11 +121,14 @@ node hardware/pcb/apply_pcb_silk.mjs
 # 改版重新布线前，先删掉旧的 1/2 层铜线和过孔，避免旧走线残留
 node hardware/pcb/eda.mjs exec "const lines=await eda.pcb_PrimitiveLine.getAll(); const ids=lines.filter(x=>[1,2].includes(x.getState_Layer())).map(x=>x.getState_PrimitiveId()); if(ids.length) await eda.pcb_PrimitiveLine.delete(ids); const vias=await eda.pcb_PrimitiveVia.getAllPrimitiveId(); if(vias.length) await eda.pcb_PrimitiveVia.delete(vias); return {lines:ids.length,vias:vias.length};"
 
-# 5. 画 96×72 板框、加安装孔（见 4.1 的折线写法）
-# 6. 自动布线（在 EasyEDA 里执行，约 3–4 分钟）
+# 5. 画 96×58 板框（y=14–72）、加四角安装孔（见 4.1 的折线写法；不要再加电池盒孔）
+# 6. 自动布线（在 EasyEDA 里执行，约 1 分钟）
 node hardware/pcb/eda.mjs exec "await eda.pcb_Document.autoRouting({layers:[1,2],cornerStyle:0,optimization:1})"
 
-# 7. 导出生产文件
+# 7. 逐段加宽 5V/GND 并复检 DRC
+node hardware/pcb/widen_power_traces.mjs
+
+# 8. 导出生产文件
 node hardware/pcb/export_fab.mjs
 node hardware/pcb/postprocess_fab.mjs
 ```
@@ -158,18 +150,20 @@ node hardware/pcb/sync_pcb_silk.mjs
 | --- | --- |
 | [`eda.mjs`](eda.mjs) | 桥接命令行：查状态、选窗口、执行任意 JS |
 | [`build.mjs`](build.mjs) | 新建 EasyEDA 工程和 Board |
-| [`schematic_data.mjs`](schematic_data.mjs) | 48 个器件、41 个网络，改设计的唯一入口 |
-| [`build_schematic.mjs`](build_schematic.mjs) | 单页原理图：清理旧标签、分区排版、网络标签、NC 标记、标题栏 |
+| [`schematic_data.mjs`](schematic_data.mjs) | 15 个器件、28 个网络，改设计的唯一入口 |
+| [`build_schematic.mjs`](build_schematic.mjs) | 单页原理图：清空重建、分区、网络标签、NC、修库符号引脚 |
 | [`verify_netlist.mjs`](verify_netlist.mjs) | 对比 EasyEDA 网表与 `schematic_data.mjs` |
-| [`place_pcb.mjs`](place_pcb.mjs) | 按 96×72 布局表摆放 PCB 器件 |
-| [`pcb_silk.mjs`](pcb_silk.mjs) | 手工丝印布局：板级文字、器件位号坐标、已删除清单 |
+| [`place_pcb.mjs`](place_pcb.mjs) | 按 96×58 布局表摆放 PCB 器件 |
+| [`widen_power_traces.mjs`](widen_power_traces.mjs) | 自动布线后逐段加宽 5V/GND，并保证 DRC 0 |
+| [`patch_esp32_pcb_footprint.mjs`](patch_esp32_pcb_footprint.mjs) | 按鹿小班 N16R8 的 57.15×27.94 / 63.611×27.94 重画 PCB 内嵌 ESP32 封装外形 |
+| [`pcb_silk.mjs`](pcb_silk.mjs) | 手工丝印布局：板级文字、位号坐标、已删除清单 |
 | [`sync_pcb_silk.mjs`](sync_pcb_silk.mjs) | 从 `.epcb2` 源文件抓取当前丝印，覆盖 `pcb_silk.mjs` |
 | [`apply_pcb_silk.mjs`](apply_pcb_silk.mjs) | 按 `pcb_silk.mjs` 把丝印和位号位置写回 EasyEDA |
 | [`export_fab.mjs`](export_fab.mjs) | 导出 Gerber、BOM、坐标文件、原理图 PNG/PDF |
 | [`postprocess_fab.mjs`](postprocess_fab.mjs) | 转成嘉立创 UTF-8 CSV（BOM/CPL）；MAX98357 的 BOM 覆盖为母座 C5907841 |
 | [`clean_netlabels.mjs`](clean_netlabels.mjs) | 手动清理单页网络标签；`build_schematic.mjs` 已内置清理 |
 
-## 4. 三个容易踩的坑
+## 4. 几个容易踩的坑
 
 ### 4.1 板框必须用闭合折线
 
@@ -178,12 +172,12 @@ node hardware/pcb/sync_pcb_silk.mjs
 `zoomToBoardOutline()` 也返回 `true`，但导出的 DSN 边界会退化成一条
 对角线，自动布线器会拒绝布任何网络。
 
-正确写法（以 96×72、四个角 2mm 倒角为例）：
+正确写法（以 96×58、板底 y=14、四个角 2mm 倒角为例）：
 
 ```js
 const mm = 39.3700787;
-const W = 96 * mm, H = 72 * mm, c = 2 * mm;
-const pts = [c, 0, 'L', W - c, 0, W, c, W, H - c, W - c, H, c, H, 0, H - c, 0, c, c, 0];
+const W = 96 * mm, y0 = 14 * mm, y1 = 72 * mm, c = 2 * mm;
+const pts = [c, y0, 'L', W - c, y0, W, y0 + c, W, y1 - c, W - c, y1, c, y1, 0, y1 - c, 0, y0 + c, c, y0];
 const poly = eda.pcb_MathPolygon.createPolygon(pts);
 await eda.pcb_PrimitivePolyline.create('', 11, poly, 10, false);
 ```
@@ -221,7 +215,7 @@ EasyEDA API 没有提供“枚举网络标签”的接口，`sch_PrimitiveAttrib
 修复方法：在成岛的一侧打一个 GND 过孔，再从底部（Layer 2）拉一条
 30mil 的 GND 线到主岛已有的 GND 过孔。当时用的是
 `via(24.86, 24.85) → line(Layer 2, 30mil) → via(35.03, 30.5)`，这条
-底部走廊没有其他走线。不要用细线跨接电池回流路径，宽度保持 30mil。
+底部走廊没有其他走线。不要用细线跨接电源回流路径，宽度保持 30mil。
 
 ### 4.5 ESP32-S3 的天线端在封装 local +Y
 
@@ -236,24 +230,55 @@ USB 朝 +X（右板边）。把 ESP32-S3 原点放在
 ### 4.6 自动布线结果不是稳定的
 
 同样的布局和参数，连续两次 `autoRouting()` 可能得到不同的过孔数和
-GND 连通性。曾经两次分别得到 442 段/26 过孔（CAM_D7 距左上 M3 孔差 0.7mil）
-和 438 段/26 过孔（GND 分裂）；当前 RevE 已验证版本是 430 段/28 过孔。结果以
+GND 连通性。当前 15 器件版已验证版本是 197 段/9 过孔。结果以
 `pcb_Drc.check()` 为 0 为准，必要时手工补线；文档里的段数会随后续
 重跑变化。
 
+### 4.7 器件库符号有画布外引脚
+
+当前库里的 DevKitC-1 符号把 RST、GPIO3、GPIO29/30、GPIO31-34、TX/RX
+放在 y<0 的位置；MAX98357 把 NC 的 3/4 脚也放在 y<0。直接导出会让 PNG/PDF
+的高度翻倍，页面外还会留下 NC 标记。`build_schematic.mjs` 的
+`repairSymbolPins()` 在打网络标签后把 ESP32 引脚按左右两列重新排到
+y=580–790，并把 MAX98357 的 3/4 脚挪到符号下方、隐藏名称。重新生成后
+确认 PNG 在 4096×4555 左右；如果高度明显超过 5000，检查画布外是否还有
+未处理的引脚/属性。
+
+### 4.8 摄像头和左上角 M3 孔之间只有一条窄缝
+
+OV2640 的两组 1×9 排针 A 在右 (7.54, 50.5)、B 在左 (5.0, 50.5)，
+整体旋转 180°让镜头朝板外；模块板身 24 × 32mm，顶边到 y≈66.5mm；左上角 M3 孔（5, 67）半径 1.6mm，摄像头模块本体
+会压到孔边约 1mm。装外壳时这个角要留出摄像头避让，或者把摄像头
+整体再下移 1–2mm（OLED 和摄像头本体的间距也要一起检查）。
+
+### 4.9 ESP32 封装外形是后改的
+
+鹿小班 N16R8 实测板身 **57.15 × 27.94mm**，两组排针中心距 **25.4mm**，
+含天线总长 **63.611mm**；官方 DevKitC-1 封装的焊盘位置对，但丝印/外框偏长。
+`patch_esp32_pcb_footprint.mjs` 直接改 `PCB1.epcb2` 里内嵌的 ESP32 封装：
+板身丝印 57.15×27.94，天线凸出 6.461mm、USB 连接器 9×7.35mm；两组排针的排距从 22.86 改到 **25.4mm**，1-44 编号不变，旧封装的丝印已删除。
+
+`lib_Footprint.updateDocumentSource()` 对项目库里的这个封装返回 `false`，
+所以脚本改为关掉 PCB → 改源文件 → 重新打开。**改完后不要再从原理图
+`importChanges`**，否则项目库里的旧封装会把外形覆盖回去；要改电气连接时，
+先确认封装外形还在，必要时重跑这个脚本。
+
 ## 5. 后续改造
 
-- **5V 降压已按 MP2315 手册修正**：EN 加 100k 上拉；VCC 去耦 100nF；
-  BST 串 20Ω 并加 1N4148 从 VCC 补电；反馈改 T 型 40.2k/7.5k/20k；
-  输入改 2×22µF 25V X7R + 100nF；L1 换 4.7µH/6.5A/DCR 14.5mΩ；
-  AAM 接 VCC 强制 CCM。U2 仍是 3A，热余量和 5V 储能耐压的限制见
-  [`../README.md`](../README.md) 第 7 节。
-- 如果要做 4 层板：把 L2 设为完整地平面，L3 走 5V/3V3，板厚和阻抗按
+- **补回舵机去耦**：如果换 MG90S/MG996R、长时间堵转或出现开发板复位，
+  在每路舵机的 5V/GND 旁边补 100µF + 100nF；PCB 上还留着空间。
+- **补回摄像头外围**：如果画面有横纹，在 OV2640 电源脚旁补 10µF + 100nF；
+  如果 SCCB 初始化失败，补 R7/R8 4.7k 上拉。
+- **换 5A 模块**：如果换大舵机或需要长时间堵转，把外部模块换成 5V/5A
+  开关型，J1 到模块的线用 18AWG；底板布局和网表不用改。
+- **需要电量显示**：在模块输入端加分压，接到 DevKitC-1 的空闲 ADC 脚，
+  再恢复一版网页卡片；底板已经不留分压电阻。
+- **如果要做 4 层板**：把 L2 设为完整地平面，L3 走 5V/3V3，板厚和阻抗按
   嘉立创 4 层能力调整；现有网表和布局可以直接复用。
-- 如果要全贴片：把 XT30、5.08 端子、2.54 排针、开发板
-  插座换成贴片型号，再更新 `schematic_data.mjs` 的 LCSC 料号。
-- 如果要加地平面：当前 API 环境下 `rebuildCopperRegion()` 不会真正填充，
+- **如果要全贴片**：把 J1、2.54 排针、开发板插座换成贴片型号，再更新
+  `schematic_data.mjs` 的 LCSC 料号。
+- **如果要加地平面**：当前 API 环境下 `rebuildCopperRegion()` 不会真正填充，
   需要在 EasyEDA 界面里手动加 GND 覆铜并点击“重建铜皮”。现有 GND
-  已用 30mil 走线连通，DRC 通过。
-- 电池盒如果需要更牢固的固定，可以把底边两个 M3 孔改成四个孔，或在
-  3D 外壳上做压边；当前布局给 60×36mm 的电池盒留了安装点。
+  已用 30mil 主干和 10–20mil 支线连通，DRC 通过。
+- **电源模块固定**：模块可以放在外壳底部，也可以用 M3 铜柱单独固定；
+  底板不再给电池盒留孔，外壳需要重新确认模块和电池的安装位置。

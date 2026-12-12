@@ -8,60 +8,31 @@
 // 再按引脚名匹配，两者都不中才视为未连接。
 
 export const PARTS = [
-    { ref: 'ESP32-S3', lcsc: 'C20541519', value: 'ESP32-S3-DEVKITC-1-N8R8' },
-    { ref: 'U2', lcsc: 'C45889', value: 'MP2315GJ-Z' },
-    { ref: 'L1', lcsc: 'C53373572', value: '4.7uH 6.5A' },
-    // 占空比 > 65% 时从 VCC 到 BST 补电，2S 放电到 6V 时占空比约 83%
-    { ref: 'D1', lcsc: 'C9900023244', value: '1N4148W' },
-    { ref: 'F1', lcsc: 'C2844238', value: 'SMD500L 5A' },
-    { ref: 'J1', lcsc: 'C9900222726', value: 'XT30PW-M' },
-    { ref: 'J2', lcsc: 'C9900089420', value: 'KF2EDGK-5.08-2P' },
+    // 鹿小班 ESP32-S3-N16R8 DevKitC-1 模块：57.15 × 27.94 mm 板身，
+    // 含 USB/天线总长 63.611 mm、总高 27.94 mm；2×22 排针间距和官方 DevKitC-1 一致
+    { ref: 'ESP32-S3', lcsc: 'C20541519', value: 'ESP32-S3-DEVKITC-1-N16R8' },
+
+    // 电源只保留一个 5V 输入端子：模块自带保险丝和开关，
+    // 底板不再放保险丝、总开关、分压和输入电容。
+    { ref: 'J1', lcsc: 'C9900089420', value: '5V IN' },
+
     { ref: 'SERVO1', lcsc: 'C9900010938', value: 'Servo1' },
     { ref: 'SERVO2', lcsc: 'C9900010938', value: 'Servo2' },
     { ref: 'SERVO3', lcsc: 'C9900010938', value: 'Servo3' },
     { ref: 'SERVO4', lcsc: 'C9900010938', value: 'Servo4' },
     { ref: 'OLED', lcsc: 'C7423131', value: 'OLED' },
-    { ref: 'INMP441', lcsc: 'C47552', value: 'INMP441' },
+    // INMP441 模块是两组 1x3 排母，中心距 7.62mm；底板上用两组 1x3 排针
+    { ref: 'INMP441_A', lcsc: 'C9900010938', value: 'MIC A' },
+    { ref: 'INMP441_B', lcsc: 'C9900010938', value: 'MIC B' },
     { ref: 'MAX98357', lcsc: 'C9900034497', value: 'MAX98357' },
-    { ref: 'OV2640', lcsc: 'C50387137', value: 'OV2640 DVP' },
-    { ref: 'FB1', lcsc: 'C9900022857', value: '600R@100MHz' },
-    { ref: 'R1', lcsc: 'C325815', value: '40.2k 1%' },
-    { ref: 'R2', lcsc: 'C325783', value: '7.5k 1%' },
-    { ref: 'R3', lcsc: 'C844858', value: '75k 1%' },
-    { ref: 'R4', lcsc: 'C269742', value: '10k 1%' },
-    { ref: 'R7', lcsc: 'C269746', value: '4.7k' },
-    { ref: 'R8', lcsc: 'C269746', value: '4.7k' },
-    // 降压控制网络：EN 上拉、BST 串联电阻、T 型反馈的 Rt
-    { ref: 'R9', lcsc: 'C269740', value: '100k 1%' },
-    { ref: 'R10', lcsc: 'C269533', value: '20R 1%' },
-    { ref: 'R11', lcsc: 'C245270', value: '20k 1%' },
-    // 输入电容用 1210 X7R，22µF 在 8.4V 偏压下仍保留足够容值
-    { ref: 'C1', lcsc: 'C54157512', value: '22uF 25V' },
-    { ref: 'C2', lcsc: 'C54157512', value: '22uF 25V' },
-    { ref: 'C3', lcsc: 'C6049864', value: '100nF' },
-    // C105213 实际是 25V X5R，之前的丝印值写成了 10V
-    { ref: 'C4', lcsc: 'C105213', value: '22uF 25V' },
-    { ref: 'C5', lcsc: 'C105213', value: '22uF 25V' },
-    { ref: 'C6', lcsc: 'C6049864', value: '100nF' },
-    { ref: 'C8', lcsc: 'C20626', value: '100uF 10V' },
-    { ref: 'C9', lcsc: 'C6049864', value: '100nF' },
-    { ref: 'C10', lcsc: 'C20626', value: '100uF 10V' },
-    { ref: 'C11', lcsc: 'C6049864', value: '100nF' },
-    { ref: 'C12', lcsc: 'C20626', value: '100uF 10V' },
-    { ref: 'C13', lcsc: 'C6049864', value: '100nF' },
-    { ref: 'C14', lcsc: 'C20626', value: '100uF 10V' },
-    { ref: 'C15', lcsc: 'C6049864', value: '100nF' },
-    { ref: 'C16', lcsc: 'C141772', value: '1uF' },
-    { ref: 'C17', lcsc: 'C6049864', value: '100nF' },
-    { ref: 'C18', lcsc: 'C9900007298', value: '10uF 25V' },
-    { ref: 'C19', lcsc: 'C9900007298', value: '10uF 25V' },
-    { ref: 'C20', lcsc: 'C6049864', value: '100nF' },
-    // VCC 内部 LDO 去耦，手册上限 0.22µF，不能用 1µF
-    { ref: 'C21', lcsc: 'C6049864', value: '100nF' },
-    { ref: 'C22', lcsc: 'C20626', value: '100uF 10V' },
-    { ref: 'C23', lcsc: 'C20626', value: '100uF 10V' },
-    // IN 脚旁的高频去耦
-    { ref: 'C24', lcsc: 'C6049864', value: '100nF' },
+    // OV2640/OV5640 成品模块是两组 1x9 排母（18 脚），底板上对应两组 1x9 排针
+    { ref: 'OV2640_A', lcsc: 'C9900020142', value: 'CAM A' },
+    { ref: 'OV2640_B', lcsc: 'C9900020142', value: 'CAM B' },
+
+    // 只保留 3 颗本地储能，按位置从电源到功放编号：C1 100µF、C2 100nF、C3 10µF
+    { ref: 'C1', lcsc: 'C20626', value: '100uF 10V' },
+    { ref: 'C2', lcsc: 'C6049864', value: '100nF' },
+    { ref: 'C3', lcsc: 'C9900007298', value: '10uF 25V' },
 ];
 
 // ESP32-S3 的引脚号来自开发板符号，和 DevKitC-1 的物理排针一一对应
@@ -92,7 +63,7 @@ const DEVKIT = {
     24: 'GND',
     25: 'CAM_D3',
     26: 'CAM_D4',
-    27: 'CAM_XCLK',
+    27: null,
     28: 'MIC_WS',
     29: null,
     30: null,
@@ -106,7 +77,7 @@ const DEVKIT = {
     38: 'AMP_DIN',
     39: 'CAM_D6',
     40: 'CAM_SCL',
-    41: 'BAT_SENSE',
+    41: null,
     42: null,
     43: null,
     44: 'GND',
@@ -116,91 +87,49 @@ const pwr = (net) => ({ 1: net, 2: 'GND' });
 
 export const NETS = {
     'ESP32-S3': DEVKIT,
-    U2: {
-        // 原版 MP2315 手册明确写“AAM 接高（VCC）强制 CCM”，
-        // 机器人负载不需要轻载打嗝，接 VCC 避免悬空时阀值不确定
-        AAM: 'VCC_INT',
-        IN: 'VSYS',
-        SW: 'SW_NODE',
-        GND: 'GND',
-        BST: 'BST_NODE',
-        // EN 经 R9 上拉到 VSYS，避免 8.4V 直接灌进内部 5.6V 钳位
-        'EN/SYNC': 'EN',
-        VCC: 'VCC_INT',
-        FB: 'FB',
-    },
-    L1: { 1: 'SW_NODE', 2: '5V' },
-    // 1N4148 符号 1=K、2=A：阳极接 VCC，阴极接 BST，占空比大时给自举电容补电
-    D1: { 1: 'BST_NODE', 2: 'VCC_INT', K: 'BST_NODE', A: 'VCC_INT' },
-    F1: { 1: 'VBAT', 2: 'VSW' },
-    J1: { 1: 'VBAT', 2: 'GND' },
-    J2: { 1: 'VSW', 2: 'VSYS' },
+
+    // 模块 5V 直接进 J1，不再经过底板保险丝和总开关
+    J1: { 1: '5V', 2: 'GND' },
+
     SERVO1: { 1: 'GND', 2: '5V', 3: 'SERVO1' },
     SERVO2: { 1: 'GND', 2: '5V', 3: 'SERVO2' },
     SERVO3: { 1: 'GND', 2: '5V', 3: 'SERVO3' },
     SERVO4: { 1: 'GND', 2: '5V', 3: 'SERVO4' },
     OLED: { 1: 'GND', 2: '3V3', 3: 'OLED_SCL', 4: 'OLED_SDA' },
-    // 按实物 INMP441 2x3 模块确认：1/2=GND，3=WS，4=3V3，5=BCLK，6=SD
-    INMP441: { 1: 'GND', 2: 'GND', 3: 'MIC_WS', 4: '3V3', 5: 'MIC_BCLK', 6: 'MIC_SD' },
+    // INMP441 两组 1x3：A 组 GND/GND/WS，B 组 3V3/BCLK/SD
+    INMP441_A: { 1: 'GND', 2: 'GND', 3: 'MIC_WS' },
+    INMP441_B: { 1: '3V3', 2: 'MIC_BCLK', 3: 'MIC_SD' },
     // 按实物 MAX98357 模块确认：1=VIN，2=GND，5=DIN，6=BCLK，7=LRC；3/4 悬空
     MAX98357: { 1: '5V', 2: 'GND', 3: null, 4: null, 5: 'AMP_DIN', 6: 'AMP_BCLK', 7: 'AMP_LRC' },
-    // 喇叭直接接 MAX98357A 模块自带的输出端子，底板上不再放 J10
-    // 摄像头（位号 OV2640）电源两脚都走磁珠后的 CAM_3V3，避免 18 脚直连 3V3 把 FB1 短路
-    OV2640: {
-        1: 'CAM_3V3',
-        2: 'GND',
-        3: 'CAM_SCL',
-        4: 'CAM_SDA',
-        5: 'CAM_VSYNC',
-        6: 'CAM_HREF',
-        7: 'CAM_PCLK',
-        8: 'CAM_XCLK',
-        9: 'CAM_D0',
-        10: 'CAM_D1',
-        11: 'CAM_D2',
-        12: 'CAM_D3',
-        13: 'CAM_D4',
-        14: 'CAM_D5',
-        15: 'CAM_D6',
-        16: 'CAM_D7',
-        17: 'GND',
-        18: 'CAM_3V3',
-        19: 'GND',
-        20: 'GND',
+    // OV2640 18 脚模块的两组 1x9：
+    // A 组（上排）GND/SCL/SDA/D0/D2/D4/D6/PCLK/PWDN
+    // B 组（下排）3V3/VSYNC/HREF/RST/D1/D3/D5/D7/FLASH
+    // PWDN 接地、RST 接 3V3，FLASH 悬空
+    OV2640_A: {
+        1: 'GND',
+        2: 'CAM_SCL',
+        3: 'CAM_SDA',
+        4: 'CAM_D0',
+        5: 'CAM_D2',
+        6: 'CAM_D4',
+        7: 'CAM_D6',
+        8: 'CAM_PCLK',
+        9: 'GND',
     },
-    FB1: { 1: '3V3', 2: 'CAM_3V3' },
-    // T 型反馈网络：R1/R2 决定 5.03V，Rt 串在分压点和 FB 之间抑制开关噪声
-    R1: { 1: '5V', 2: 'FB_DIV' },
-    R2: { 1: 'FB_DIV', 2: 'GND' },
-    R9: { 1: 'VSYS', 2: 'EN' },
-    R10: { 1: 'BST_NODE', 2: 'BST_RC' },
-    R11: { 1: 'FB_DIV', 2: 'FB' },
-    R3: { 1: 'VSYS', 2: 'BAT_SENSE' },
-    R4: { 1: 'BAT_SENSE', 2: 'GND' },
-    // OLED 模块一般自带 I2C 上拉，底板上不再放 R5/R6
-    R7: { 1: '3V3', 2: 'CAM_SCL' },
-    R8: { 1: '3V3', 2: 'CAM_SDA' },
-    C1: pwr('VSYS'),
-    C2: pwr('VSYS'),
-    C3: { 1: 'BST_RC', 2: 'SW_NODE' },
-    C4: pwr('5V'),
-    C5: pwr('5V'),
-    C6: pwr('BAT_SENSE'),
-    C8: pwr('5V'),
-    C9: pwr('5V'),
-    C10: pwr('5V'),
-    C11: pwr('5V'),
-    C12: pwr('5V'),
-    C13: pwr('5V'),
-    C14: pwr('5V'),
-    C15: pwr('5V'),
-    C16: pwr('3V3'),
-    C17: pwr('3V3'),
-    C18: pwr('5V'),
-    C19: pwr('CAM_3V3'),
-    C20: pwr('CAM_3V3'),
-    C21: pwr('VCC_INT'),
-    C22: pwr('5V'),
-    C23: pwr('5V'),
-    C24: pwr('VSYS'),
+    OV2640_B: {
+        1: '3V3',
+        2: 'CAM_VSYNC',
+        3: 'CAM_HREF',
+        4: '3V3',
+        5: 'CAM_D1',
+        6: 'CAM_D3',
+        7: 'CAM_D5',
+        8: 'CAM_D7',
+        9: null,
+    },
+
+    // 本地储能：C1 100µF、C2 100nF、C3 10µF 都挂在 5V 轨
+    C1: pwr('5V'),
+    C2: pwr('5V'),
+    C3: pwr('5V'),
 };

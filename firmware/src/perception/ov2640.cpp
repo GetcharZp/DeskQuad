@@ -1,6 +1,7 @@
 // OV2640 DVP 摄像头实现
 #include <deskquad/perception/ov2640.h>
 
+#include <Arduino.h>
 #include <esp_heap_caps.h>
 
 #include <cstdlib>
@@ -121,6 +122,10 @@ bool Camera::Begin()
 
     // 允许重复调用 Begin：上一次失败可能留下未释放的驱动状态
     esp_camera_deinit();
+
+    // 底板不再放 SCCB 上拉电阻，启用芯片内部上拉；摄像头模块自带上拉时也没有影响
+    pinMode(deskquad::kCameraPinSiod, INPUT_PULLUP);
+    pinMode(deskquad::kCameraPinSioc, INPUT_PULLUP);
 
     camera_config_t config = makeConfig();
     esp_err_t err          = esp_camera_init(&config);

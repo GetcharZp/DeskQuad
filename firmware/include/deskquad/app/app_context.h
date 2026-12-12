@@ -11,7 +11,6 @@
 #include <deskquad/config/app_config.h>
 #include <deskquad/emotion/emotion_engine.h>
 #include <deskquad/emotion/multimodal_fusion.h>
-#include <deskquad/hal/battery.h>
 #include <deskquad/hal/settings_store.h>
 #include <deskquad/hal/speaker.h>
 #include <deskquad/motion/motion_director.h>
@@ -28,7 +27,6 @@ struct AppContext
     MotionDirector &motion;            // 运动调度
     ExpressionRenderer &renderer;      // 显示渲染
     Speaker &speaker;                  // 扬声器
-    BatteryMonitor &battery;           // 电池
     AgentService &agent;               // AI 对话
     DeepSeekAgent &deepseek;           // AI 客户端
     EmotionEngine &emotion;            // 情感状态

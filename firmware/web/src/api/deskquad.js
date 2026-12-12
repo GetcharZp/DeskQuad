@@ -8,14 +8,6 @@ export function sendCommand(action) {
   return request('/' + action);
 }
 
-export function fetchVoltage() {
-  return request('/batteryVoltage');
-}
-
-export function fetchPercentage() {
-  return request('/batteryPercentage');
-}
-
 // 拍照需要切换传感器格式并回传整帧 JPEG，给足超时
 export function capturePhoto() {
   return request('/cameraCapture', { responseType: 'blob', timeout: 15000 });

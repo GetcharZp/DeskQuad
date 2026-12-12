@@ -51,87 +51,44 @@ const SCHEMATIC_POSITIONS = {
     // 顶部：主控
     'ESP32-S3': [585, 690],
 
-    // 左侧摄像头框（图框 x=15–230, y=375–550）
-    OV2640: [120, 465],
+    // 左上：摄像头两组 1x9 排针
+    OV2640_A: [80, 475],
+    OV2640_B: [155, 475],
 
-    // 储能框（图框 x=235–1150, y=445–550）：上排 100µF/100nF，下排 5V 储能与采样
-    C8: [280, 520],
-    C9: [375, 520],
-    C10: [475, 520],
-    C11: [570, 520],
-    C12: [670, 520],
-    C13: [770, 520],
-    C14: [870, 520],
-    C15: [970, 520],
-    C16: [1070, 520],
-    C17: [280, 470],
-    C18: [390, 470],
-    C22: [510, 470],
-    C23: [630, 470],
-    R3: [750, 470],
-    R4: [870, 470],
-    C6: [990, 470],
+    // 右上：电源区，只留 5V 输入端子和 3 颗本地储能（J1 在最左）
+    J1: [840, 470],
+    C2: [930, 470],
+    C1: [1055, 470],
 
-    // 去耦/上下拉/反馈框（图框 x=235–1150, y=375–440）
-    R2: [290, 405],
-    FB1: [420, 407],
-    C19: [570, 407],
-    C20: [720, 407],
-    R7: [870, 407],
-    R8: [1020, 407],
+    // 中左：舵机一字排开
+    SERVO1: [110, 330],
+    SERVO2: [195, 330],
+    SERVO3: [280, 330],
+    SERVO4: [350, 330],
 
-    // 电源框（图框 x=15–1150, y=275–370）：U2 两侧留出网络标签的空间
-    J1: [250, 345],
-    F1: [324, 345],
-    J2: [398, 345],
-    U2: [520, 345],
-    L1: [680, 345],
-    C1: [760, 345],
-    C2: [840, 345],
-    C3: [920, 345],
-    C4: [1000, 345],
-    C5: [1080, 345],
-
-    // 反馈、VCC 去耦和新的控制网络放在电源框第二排
-    C21: [250, 310],
-    R1: [360, 310],
-    R9: [470, 310],
-    R10: [580, 310],
-    D1: [690, 310],
-    R11: [800, 310],
-    C24: [910, 310],
-
-    // 舵机框（图框 x=15–450, y=195–270）
-    SERVO1: [110, 230],
-    SERVO2: [195, 230],
-    SERVO3: [280, 230],
-    SERVO4: [350, 230],
-
-    // 显示/音频框（图框 x=15–450, y=15–190）
-    OLED: [120, 100],
-    MAX98357: [225, 105],
-    INMP441: [350, 100],
+    // 中部：显示/音频区，INMP441 两组 1x3 排针一上一下
+    OLED: [345, 460],
+    MAX98357: [450, 465],
+    C3: [535, 465],
+    INMP441_A: [700, 485],
+    INMP441_B: [700, 430],
 };
 
 // 原理图分区文字（和用户手动画的分区框对齐）
 const SECTION_TEXTS = [
     { x: 190, y: 385, text: '摄像头 DVP' },
-    { x: 850, y: 542, text: '舵机储能 / 音频显示去耦' },
-    { x: 900, y: 432, text: '去耦 / 上下拉 / 反馈' },
-    { x: 740, y: 282, text: '电源输入 / 5V 降压 / 反馈 / 电池采样' },
-    { x: 410, y: 210, text: '舵机 1-4' },
-    { x: 300, y: 30, text: '显示 / 音频' },
+    { x: 1020, y: 395, text: '5V 输入 / 储能（外部 DC-DC 模块）' },
+    { x: 410, y: 310, text: '舵机 1-4' },
+    { x: 525, y: 390, text: '显示 / 音频' },
 ];
 
-// 用户手动画的分区框；重新生成时保留，新页面上则自动补画
+// 重新生成时重建分区框，删掉上一版留下的空框
 const SECTION_RECTS = [
     { x: 15, y: 807.5, w: 1135, h: 252.5 }, // ESP32-S3
-    { x: 235, y: 550, w: 915, h: 105 }, // 舵机储能
-    { x: 235, y: 440, w: 915, h: 65 }, // 去耦/上下拉/反馈
     { x: 15, y: 550, w: 215, h: 175 }, // 摄像头
-    { x: 15, y: 370, w: 1135, h: 95 }, // 电源输入/降压
-    { x: 15, y: 270, w: 435, h: 75 }, // 舵机
-    { x: 15, y: 190, w: 435, h: 175 }, // 显示/音频
+    { x: 785, y: 550, w: 360, h: 175 }, // 5V 输入 / 储能（右上）
+    { x: 15, y: 370, w: 435, h: 75 }, // 舵机
+    { x: 240, y: 550, w: 535, h: 175 }, // 显示/音频（中部）
 ];
 
 async function edaEval(body) {
@@ -415,6 +372,132 @@ async function wireParts(placed, chunkSize = 6) {
     console.log('');
 }
 
+// 当前器件库的两个符号有“画布外引脚”：
+//   - DevKitC-1 把 RST、GPIO3、GPIO29/30、GPIO31-34、TX/RX 放在 y<0 的位置；
+//   - MAX98357 把 NC 的 3/4 脚放在 y<0 的位置。
+// 这会把 PNG/PDF 的导出范围拉高一倍，也会在页面外留下 NC 标记。
+// 这里把引脚挪回符号旁边的正常列，并恢复 Pin Name/Number 的显示。
+async function repairSymbolPins(placed) {
+    const esp = placed.find((p) => p.ref === 'ESP32-S3');
+    const amp = placed.find((p) => p.ref === 'MAX98357');
+    const ov = placed.find((p) => p.ref === 'OV2640');
+    if (!esp && !amp && !ov) return;
+
+    await edaEval(`
+        const targets = [
+            { id: ${JSON.stringify(esp?.id || null)}, kind: 'esp' },
+            { id: ${JSON.stringify(amp?.id || null)}, kind: 'amp' },
+            { id: ${JSON.stringify(ov?.id || null)}, kind: 'ov' },
+        ];
+        for (const target of targets) {
+            if (!target.id) continue;
+            const comps = await eda.sch_PrimitiveComponent.getAll();
+            const comp = comps.find((c) => c.primitiveId === target.id);
+            if (!comp) continue;
+            const pins = await eda.sch_PrimitiveComponent.getAllPinsByPrimitiveId(target.id);
+
+            if (target.kind === 'esp') {
+                // 旧 DevKitC-1 符号有画布外引脚才需要重排；新 N16R8 模块符号如果
+                // 引脚都在画布内，就保持库里的原始布局。
+                const offPage = pins.some((pin) => pin.y < 0 || pin.y > 825);
+                if (offPage) {
+                    // 左侧 1-22、右侧 23-44；每脚间距 10，和符号原来的排布一致
+                    for (const pin of pins) {
+                        const n = Number(pin.pinNumber);
+                        if (!Number.isFinite(n)) continue;
+                        const left = n <= 22;
+                        const x = comp.x + (left ? -440 : 420);
+                        const y = left ? comp.y + 100 - (n - 1) * 10 : comp.y - 110 + (n - 23) * 10;
+                        if (Math.abs(pin.x - x) > 0.01 || Math.abs(pin.y - y) > 0.01) {
+                            await eda.sch_PrimitivePin.modify(pin.primitiveId, { x, y });
+                        }
+                    }
+                }
+            } else if (target.kind === 'ov') {
+                // 2x9 排针符号也有画布外引脚；按 1-9 左列、10-18 右列重排，
+                // 保证 PCLK（15）等已连接引脚在画布内，网络标签才能挂上。
+                const offPage = pins.some((pin) => pin.y < 0 || pin.y > 825);
+                if (offPage) {
+                    for (const pin of pins) {
+                        const n = Number(pin.pinNumber);
+                        if (!Number.isFinite(n)) continue;
+                        const left = n <= 9;
+                        const x = comp.x + (left ? -40 : 40);
+                        const y = comp.y + 40 - (left ? n - 1 : n - 10) * 10;
+                        await eda.sch_PrimitivePin.modify(pin.primitiveId, {
+                            x,
+                            y,
+                            rotation: left ? 180 : 0,
+                        });
+                    }
+                }
+            } else {
+                // MAX98357 的 3/4 脚是 NC，移到符号下方，隐藏名称和编号
+                let index = 0;
+                for (const pin of pins) {
+                    if (pin.pinNumber !== '3' && pin.pinNumber !== '4') continue;
+                    await eda.sch_PrimitivePin.modify(pin.primitiveId, {
+                        x: comp.x,
+                        y: comp.y - 25 - index * 10,
+                        rotation: 270,
+                        noConnected: false,
+                    });
+                    index += 1;
+                }
+            }
+
+            const attrs = await eda.sch_PrimitiveAttribute.getAll();
+            const pinIds = new Set(pins.map((p) => p.primitiveId));
+            for (const attr of attrs) {
+                if (!pinIds.has(attr.parentPrimitiveId)) continue;
+                const offPageAttr =
+                    (typeof attr.y === 'number' && (attr.y < 0 || attr.y > 825)) ||
+                    (typeof attr.x === 'number' && (attr.x < 0 || attr.x > 1170));
+                if (target.kind === 'esp' || target.kind === 'ov') {
+                    if (offPageAttr) {
+                        // 引脚已挪回画布内，但库符号里没跟着移动的属性直接隐藏，
+                        // 否则导出的 PNG/PDF 会被这些画布外文字拉高
+                        await eda.sch_PrimitiveAttribute.modify(attr.primitiveId, {
+                            valueVisible: false,
+                            keyVisible: false,
+                        });
+                    } else if (attr.key === 'Pin Name' || attr.key === 'Pin Number') {
+                        await eda.sch_PrimitiveAttribute.modify(attr.primitiveId, {
+                            valueVisible: true,
+                            keyVisible: false,
+                        });
+                    } else if (attr.key === 'Pin Type') {
+                        await eda.sch_PrimitiveAttribute.modify(attr.primitiveId, {
+                            valueVisible: false,
+                            keyVisible: false,
+                        });
+                    }
+                } else {
+                    await eda.sch_PrimitiveAttribute.modify(attr.primitiveId, {
+                        valueVisible: false,
+                        keyVisible: false,
+                    });
+                }
+            }
+        }
+
+        // 库符号里的画布外 Pin Name/Number 不一定是实例引脚的子节点，
+        // 统一隐藏（跳过 NET 标签和标题栏，标题栏字段在 y≈-13）。
+        const allAttrs = await eda.sch_PrimitiveAttribute.getAll();
+        for (const attr of allAttrs) {
+            if (attr.key === 'NET') continue;
+            const off =
+                (typeof attr.y === 'number' && (attr.y < -50 || attr.y > 900)) ||
+                (typeof attr.x === 'number' && (attr.x < -50 || attr.x > 1250));
+            if (!off) continue;
+            await eda.sch_PrimitiveAttribute.modify(attr.primitiveId, {
+                valueVisible: false,
+                keyVisible: false,
+            });
+        }
+    `);
+}
+
 async function markNoConnects(placed) {
     const items = placed.map((p) => ({ ref: p.ref, id: p.id, nets: NETS[p.ref] || {} }));
     await edaEval(`
@@ -500,7 +583,7 @@ async function setTitleBlock(pageUuid, sourceFile) {
         const ids = [];
         if (fields.Drawed) ids.push({ id: fields.Drawed, value: 'GetcharZp' });
         if (fields.Reviewed) ids.push({ id: fields.Reviewed, value: 'GetcharZp' });
-        if (fields.Version) ids.push({ id: fields.Version, value: '1.1' });
+        if (fields.Version) ids.push({ id: fields.Version, value: '1.2' });
         await edaEval(`
             const items = ${JSON.stringify(ids)};
             for (const it of items) {
@@ -509,7 +592,7 @@ async function setTitleBlock(pageUuid, sourceFile) {
             await eda.sch_Document.save();
             return true;
         `);
-        console.log('  标题栏：审阅 GetcharZp，版本 1.1');
+        console.log('  标题栏：审阅 GetcharZp，版本 1.2');
     } catch (err) {
         console.log(`  标题栏更新失败：${err.message}`);
     }
@@ -558,22 +641,18 @@ async function main() {
     console.log('5/6 打网络标签');
     await wireParts(placed);
     await markNoConnects(placed);
+    // 旧 DevKitC-1 / MAX98357 符号有画布外引脚，连线后统一挪回画布内
+    await repairSymbolPins(placed);
     console.log(`  标题栏字段（连线后）：${await titleKeys()}`);
 
     console.log('6/6 分区文字、标题栏、连接器名称');
     await edaEval(`
-        // 分区框：用户在 EasyEDA 里手动画的框保留，新页面上自动补画
+        // 分区框：先删掉上一版的所有框，再按当前布局重画
         const rects = ${JSON.stringify(SECTION_RECTS)};
         const existing = await eda.sch_PrimitiveRectangle.getAll();
-        const sameRect = (e, r) => {
-            const x = e.getState_TopLeftX && e.getState_TopLeftX();
-            const y = e.getState_TopLeftY && e.getState_TopLeftY();
-            const w = e.getState_Width && e.getState_Width();
-            const h = e.getState_Height && e.getState_Height();
-            return Math.abs(x - r.x) < 1 && Math.abs(y - r.y) < 1 && Math.abs(w - r.w) < 1 && Math.abs(h - r.h) < 1;
-        };
+        const ids = existing.map((e) => e.getState_PrimitiveId()).filter(Boolean);
+        if (ids.length) await eda.sch_PrimitiveRectangle.delete(ids);
         for (const r of rects) {
-            if (existing.some((e) => sameRect(e, r))) continue;
             await eda.sch_PrimitiveRectangle.create(r.x, r.y, r.w, r.h, 0, 0, '#000000', null, 1);
         }
 
@@ -584,7 +663,7 @@ async function main() {
         }
 
         // 连接器只显示位号，不显示很长的器件名
-        const refs = ['J1', 'J2', 'SERVO1', 'SERVO2', 'SERVO3', 'SERVO4', 'OLED', 'INMP441', 'MAX98357', 'OV2640', 'ESP32-S3', 'D1', 'U2'];
+        const refs = ['J1', 'SERVO1', 'SERVO2', 'SERVO3', 'SERVO4', 'OLED', 'INMP441_A', 'INMP441_B', 'MAX98357', 'OV2640_A', 'OV2640_B', 'ESP32-S3'];
         const comps = await eda.sch_PrimitiveComponent.getAll();
         for (const ref of refs) {
             const c = comps.find((x) => (x.getState_Designator?.() || x.designator) === ref);

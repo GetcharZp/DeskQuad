@@ -82,14 +82,6 @@ void RegisterControlRoutes(AsyncWebServer &server, AppContext &context)
         deskquad::SendOk(request);
     });
 
-    // 电池
-    server.on("/api/batteryVoltage", HTTP_GET, [&context](AsyncWebServerRequest *request) {
-        request->send(200, "text/plain", String(context.battery.Voltage()));
-    });
-    server.on("/api/batteryPercentage", HTTP_GET, [&context](AsyncWebServerRequest *request) {
-        request->send(200, "text/plain", String(context.battery.Percentage()));
-    });
-
     // 外设状态
     for (const StatusRoute &route : kStatusRoutes)
     {

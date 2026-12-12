@@ -43,26 +43,26 @@ namespace deskquad
     inline constexpr uint8_t kAmpI2sLrcPin  = 40;
     inline constexpr uint8_t kAmpI2sDinPin  = 41;
 
-    // OV2640 DVP 摄像头（8 位并口 + SCCB）
+    // OV2640/OV5640 DVP 摄像头（8 位并口 + SCCB），18 脚成品模块
     //
-    // 模块接线：
+    // 模块接线（2x9 排母，底板上是 2x9 公排针）：
     //   3.3V -> 3.3V        GND   -> GND
     //   SCL  -> GPIO2       SDA   -> GPIO15
     //   VSYNC-> GPIO17      HREF  -> GPIO6       PCLK -> GPIO7
-    //   XCLK -> GPIO21
     //   D0..D7 -> GPIO8, GPIO9, GPIO10, GPIO19, GPIO20, GPIO38, GPIO42, GPIO46
-    //   PWDN -> GND         RESET -> 3.3V
+    //   PWDN -> GND（底板直接下拉）  RESET -> 3.3V（底板直接上拉）
+    //   FLASH -> 悬空
     //
-    // PWDN/RESET 不占用 GPIO：模块上通常已有下拉/上拉，若没有请按上面的
-    // 电平手动接线后再上电。GPIO46 是输入专用脚，正好用于摄像头数据输入。
-    // XCLK 放在 GPIO21，远离舵机引脚，减少 20MHz 时钟对舵机 PWM 的串扰。
+    // 18 脚模块自带 24MHz 时钟，没有 XCLK 引脚，所以 kCameraPinXclk = -1，
+    // 不占用 GPIO21。PWDN/RESET 不占用 GPIO，底板已经把 PWDN 接地、RST 接 3V3。
+    // GPIO46 是输入专用脚，正好用于摄像头数据输入。
     //
     // 若板子只有原生 USB 口（GPIO19/20）可烧录，请改用：
     //   kCameraPinD3 = 3, kCameraPinD4 = 48
     // 同时保持 GPIO19/20 空闲。GPIO48 是板载 RGB LED，会随数据闪烁。
     inline constexpr int kCameraPinPwdn  = -1;
     inline constexpr int kCameraPinReset = -1;
-    inline constexpr int kCameraPinXclk  = 21;
+    inline constexpr int kCameraPinXclk  = -1;
     inline constexpr int kCameraPinSiod  = 15; // SCCB SDA
     inline constexpr int kCameraPinSioc  = 2;  // SCCB SCL
     inline constexpr int kCameraPinVsync = 17;
@@ -77,7 +77,7 @@ namespace deskquad
     inline constexpr int kCameraPinD6    = 42;
     inline constexpr int kCameraPinD7    = 46;
 
-    // 电池分压采样引脚（ADC1_CH0，ADC2 在 WiFi 开启时不可用）
+    // 预留：底板已移除电压采样，GPIO1 当前不再使用
     inline constexpr uint8_t kAdcPin = 1;
 
 } // namespace deskquad

@@ -11,6 +11,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { PARTS } from './schematic_data.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT_FILE = join(HERE, 'pcb_silk.mjs');
@@ -264,8 +265,10 @@ async function main() {
         `已同步 ${current.texts.length} 条丝印文字、${current.designators.length} 个位号，` +
             `删除清单 ${removedSilk.length} 条 -> ${OUT_FILE}`,
     );
-    if (current.designators.length !== 48) {
-        console.log(`注意：位号数量为 ${current.designators.length}，与当前设计的 48 个器件不一致`);
+    if (current.designators.length !== PARTS.length) {
+        console.log(
+            `注意：位号数量为 ${current.designators.length}，与当前设计的 ${PARTS.length} 个器件不一致`,
+        );
     }
 }
 

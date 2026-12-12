@@ -20,7 +20,6 @@
 #include <deskquad/core/states.h>
 #include <deskquad/emotion/emotion_engine.h>
 #include <deskquad/emotion/multimodal_fusion.h>
-#include <deskquad/hal/battery.h>
 #include <deskquad/hal/display.h>
 #include <deskquad/hal/servo_bus.h>
 #include <deskquad/hal/settings_store.h>
@@ -57,7 +56,6 @@ namespace
 const deskquad::Config gConfig = deskquad::DefaultConfig();
 
 // 硬件与外设
-BatteryMonitor batteryMonitor(gConfig);
 ServoBus servoBus;
 U8g2Display display;
 Camera cameraModule;
@@ -86,7 +84,7 @@ deskquad::SettingsStore settingsStore;
 RuntimeState runtime;
 
 AppContext appContext{
-    gConfig,       settingsStore, motionDirector,    renderer,    speaker,      batteryMonitor, agentService, aiAgent,
+    gConfig,       settingsStore, motionDirector,    renderer,    speaker,      agentService, aiAgent,
     emotionEngine, fusion,        gestureRecognizer, voiceService, cameraModule, weatherService, runtime,
 };
 
@@ -151,7 +149,6 @@ void setup()
         display.DrawXBMP(0, 0, 128, 64, logo);
     } while (display.NextPage());
 
-    batteryMonitor.Begin();
     LittleFS.begin(true);   // 挂载失败时自动格式化
     settingsStore.Begin();  // 打开 NVS 配置存储
     servoBus.Begin();       // 挂载四路舵机并回到中立位
@@ -265,8 +262,6 @@ void loop()
     //---------------情感动作更新 (非阻塞)-------------------
     motionDirector.Update();
 
-    // 电量采样是非阻塞的
-    batteryMonitor.Update();
     if (runtime.freeMode && !voiceService.IsBusy() && millis() - gLastFreePoseMs >= kFreeModeIntervalMs)
     {
         gLastFreePoseMs = millis();

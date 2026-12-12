@@ -101,23 +101,25 @@ function main() {
         C269740: '100k 1%',
         C269533: '20Ω 1%',
         C245270: '20k 1%',
-        C20541519: 'ESP32-S3 DevKitC-1',
+        C20541519: 'ESP32-S3-N16R8 DEVKITC',
         C45889: 'MP2315 5V/3A',
         C2844238: '5A FUSE',
         C9900022857: 'FERRITE',
         C53373572: '4.7uH 6.5A',
         C9900222726: 'XT30 2S',
         C9900089420: '5.08 2P TERMINAL',
-        C9900010938: '1x3 SERVO HEADER',
+        C9900010938: '1x3 HEADER',
+        C9900020142: '1x9 HEADER',
         C7423131: '1x4 HEADER',
         C54876671: '1x6 HEADER',
-        C47552: '2x3 MIC HEADER',
-        C50387137: '2x10 HEADER',
+        C6688782: '2x9 HEADER',
     };
 
     // MAX98357 的 1×7 通孔焊盘直接装母座，BOM 料号覆盖成 C5907841。
     // PCB 库里的封装外形仍是公头示意，焊盘间距/孔径一致，不影响装配。
     const PART_OVERRIDE = {
+        // ESP32 的 2×22 焊盘排距按鹿小班 25.4mm 重画，BOM 里用新封装名
+        C20541519: { footprint: 'COMM-TH_ESP32-S3-N16R8_25.4' },
         C9900034497: {
             lcsc: 'C5907841',
             comment: '1x7 FEMALE HEADER',
