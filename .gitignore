@@ -13,3 +13,4 @@ idedata.json
 
 *.log
 *.tmp
+/tmp/
