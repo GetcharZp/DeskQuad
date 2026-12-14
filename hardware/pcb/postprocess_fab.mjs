@@ -107,6 +107,7 @@ function main() {
         C9900022857: 'FERRITE',
         C53373572: '4.7uH 6.5A',
         C9900222726: 'XT30 2S',
+        C32713268: '2P HEADER',
         C9900089420: '5.08 2P TERMINAL',
         C9900010938: '1x3 HEADER',
         C9900020142: '1x9 HEADER',
@@ -115,16 +116,27 @@ function main() {
         C6688782: '2x9 HEADER',
     };
 
-    // MAX98357 的 1×7 通孔焊盘直接装母座，BOM 料号覆盖成 C5907841。
-    // PCB 库里的封装外形仍是公头示意，焊盘间距/孔径一致，不影响装配。
+    // 把 EasyEDA 库里的内部料号统一覆盖成公开 LCSC 料号，避免嘉立创 BOM
+    // 自动匹配退回按位号猜（INMP441_A/B 曾被匹配成 INMP441 芯片）。
+    // PCB 封装/焊盘不变，THT 连接器本来就是手工焊接。
     const PART_OVERRIDE = {
-        // ESP32 的 2×22 焊盘排距按鹿小班 25.4mm 重画，BOM 里用新封装名
-        C20541519: { footprint: 'COMM-TH_ESP32-S3-N16R8_25.4' },
+        // 三颗 SMD 储能，嘉立创可直接下单
+        C20626: { lcsc: 'C8649', comment: '100uF 10V', footprint: 'CAP-SMD_L6.0-W3.2' },
+        C6049864: { lcsc: 'C49678', comment: '100nF 50V X7R', footprint: 'C0805' },
+        C9900007298: { lcsc: 'C9807', comment: '10uF 25V', footprint: 'C1206' },
+        // 2.54mm 排针/排母换成公开料号
+        C9900010938: { lcsc: 'C49257', comment: '1x3 HEADER', footprint: 'HDR-TH_3P-P2.54-V-M' },
+        C9900020142: { lcsc: 'C42372501', comment: '1x9 HEADER', footprint: 'HDR-TH_9P-P2.54-V-M' },
+        // MAX98357 的 1×7 通孔焊盘直接装母座；PCB 库封装外形仍是公头示意，
+        // 焊盘间距/孔径一致，不影响装配。
         C9900034497: {
-            lcsc: 'C5907841',
+            lcsc: 'C54876729',
             comment: '1x7 FEMALE HEADER',
             footprint: 'HDR-TH_7P-P2.54-V-F_1',
         },
+        C7423131: { lcsc: 'C2718488', comment: '1x4 FEMALE HEADER', footprint: 'HDR-TH_DS1023-1X4S21' },
+        // ESP32 的 2×22 焊盘排距按鹿小班 25.4mm 重画，BOM 里用新封装名
+        C20541519: { footprint: 'COMM-TH_ESP32-S3-N16R8_25.4' },
     };
 
     const merged = new Map();

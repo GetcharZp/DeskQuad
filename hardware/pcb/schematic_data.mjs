@@ -12,9 +12,9 @@ export const PARTS = [
     // 含 USB/天线总长 63.611 mm、总高 27.94 mm；2×22 排针间距和官方 DevKitC-1 一致
     { ref: 'ESP32-S3', lcsc: 'C20541519', value: 'ESP32-S3-DEVKITC-1-N16R8' },
 
-    // 电源只保留一个 5V 输入端子：模块自带保险丝和开关，
-    // 底板不再放保险丝、总开关、分压和输入电容。
-    { ref: 'J1', lcsc: 'C9900089420', value: '5V IN' },
+    // 电源只保留一个 5V 输入排针：2.54mm 1x2 公排针，用杜邦线接外部模块的 5V/GND；
+    // 模块自带保险丝和开关，底板不再放保险丝、总开关、分压和输入电容。
+    { ref: 'J1', lcsc: 'C32713268', value: '5V IN' },
 
     { ref: 'SERVO1', lcsc: 'C9900010938', value: 'Servo1' },
     { ref: 'SERVO2', lcsc: 'C9900010938', value: 'Servo2' },
@@ -88,7 +88,7 @@ const pwr = (net) => ({ 1: net, 2: 'GND' });
 export const NETS = {
     'ESP32-S3': DEVKIT,
 
-    // 模块 5V 直接进 J1，不再经过底板保险丝和总开关
+    // 模块 5V/GND 经 J1 2P 排针进入底板，不再经过底板保险丝和总开关
     J1: { 1: '5V', 2: 'GND' },
 
     SERVO1: { 1: 'GND', 2: '5V', 3: 'SERVO1' },
