@@ -38,7 +38,7 @@ def servo():
 def horn():
     face = m.HORN_FACE
     return union(cx(3.65,face-2,face,0,0), cx(3.65,face-5,face-1,0,0),
-                 box(face-2,face,-2.9,2.9,-18.5,0)).cut(cx(2.55,face-6,13.4,0,0))
+                 box(face-2,face,-m.HORN_W/2,m.HORN_W/2,-m.HORN_LEN,0)).cut(cx(2.55,face-6,13.4,0,0))
 
 
 def camera_parts(plug_length=14):
@@ -90,8 +90,6 @@ def components(mic_stack=m.MIC_STACK):
     p["carrier"] = pcb.cut([cy(1.6, y-1, m.PCB_BACK+1, a,b) for a,b in m.MOUNTS])
     p["solder"] = Part.makeCompound([cy(.75,m.PCB_BACK,m.PCB_BACK+3.,a,b)
                                      for a,b in m.PINS])
-    for i, (a,b) in enumerate(m.MOUNTS):
-        p[f"pcb_head{i}"] = cy(2.3, y-1.8,y,a,b)
 
     # Top layer connector footprints from the production pick-and-place and PTH files.
     for name, bx, by, w, h, depth in (
@@ -161,13 +159,14 @@ def wiring_spaces():
         "camera drop": box(m.CAM_X-11.6,m.CAM_X+11.6,13.4,19,m.CAM_BOTTOM-23,m.CAM_BOTTOM-17),
         "camera turn": box(21,m.CAM_X+11.6,14,31,3.5,8.5),
         "camera rise": box(21,28,25,32,7,48),
-        "camera across": box(12,28,36,43,37,48),
+        "camera across": box(12,28,38,43,37,48),
         "camera aft": box(21,28,30,39,37,48),
         "camera header": box(11.2,16.5,38,m.PCB_Y-17,32.6,55.47),
         "OLED exit": box(m.OLED_X-5.3,m.OLED_X+5.3,20,36,m.OLED_Z+10,m.OLED_Z+13.3),
         "OLED across": box(6,m.OLED_X+5.3,30,36,61,68.4),
-        "OLED descent": box(6,11,34,41,18,66),
-        "OLED header": box(5.7,9,37,m.PCB_Y-18,14.7,25.5),
+        "OLED descent": box(6,11,39,45,18,66),
+        "OLED corner": box(6,11,34,41,61,68.4),
+        "OLED header": box(5.7,9,40,m.PCB_Y-18,14.7,25.5),
     }
 
 
@@ -205,6 +204,77 @@ def check_snaps(panel, modules):
           f"{len(arms)} hooks, tip travel checked {travel:.2f} mm")
 
 
+def shifted(shape, vector):
+    copy = shape.copy()
+    copy.translate(App.Vector(*vector))
+    return copy
+
+
+def check_locks(shell, modules):
+    """Test blocked withdrawal and compressed tip passage, not material stress."""
+    body = shell["chassis"]
+    def latch(name, tip, receiver, pull, flex):
+        require(tip.Volume > EPS, name+" missing tip")
+        require(interference(shifted(tip,pull),receiver)>EPS,name+" does not latch")
+        released = shifted(tip,flex)
+        require(interference(released,receiver)<EPS,name+" cannot release")
+        # Translate the compressed tip through the slot to the outside.
+        b = released.BoundBox
+        low = [b.XMin,b.YMin,b.ZMin]
+        high = [b.XMax,b.YMax,b.ZMax]
+        for i,delta in enumerate(pull):
+            low[i] += min(0,20*delta)
+            high[i] += max(0,20*delta)
+        travel = box(low[0],high[0],low[1],high[1],low[2],high[2])
+        require(interference(travel,receiver)<EPS, name+" obstructed insertion")
+
+    for arm in m.lid_hooks():
+        dx = 1 if arm.BoundBox.Center.x < m.C else -1
+        tip = arm.common(box(-1,m.W+1,0,m.D,45,m.LATCH_Z+.15))
+        latch("lid",tip,body,(0,0,1.3),(1.6*dx,0,0))
+    for tip in m.door_hooks():
+        dx = 1 if tip.BoundBox.Center.x < m.C else -1
+        latch("battery door",tip,shell["rear_panel"],(0,1.4,0),(1.35*dx,0,0))
+    for end,sy in zip(("front","rear"),m.AXLES):
+        for side in ("left","right"):
+            left = side=="left"
+            suffix = "_"+end+"_"+side
+            dx = -1 if left else 1
+            def site(part, z=0.):
+                return m.on_axis(part,sy,left,z)
+            for sign in (-1,1):
+                for i,z in enumerate(m.EAR_LEVELS):
+                    a,b = sorted((sign*7,sign*12))
+                    tip = shell[f"ear_clip{i}"+suffix].common(
+                        site(box(-15,-m.EAR_DEPTH,a,b,-2,2),z))
+                    latch("ear clip",tip,body,(dx*1.35,0,0),(0,-dx*sign*1.2,0))
+                    require(interference(shifted(shell[f"ear_clip{i}"+suffix],
+                        (-dx*.95,0,0)),modules["sg90"+suffix])>EPS,"Ear not captured")
+                z = 48. if sign<0 else 59.
+                tip = shell["keeper"+suffix].common(
+                    site(box(-11,-m.KEEPER_DEPTH,-6,6,z-3,z+3)))
+                latch("keeper",tip,body,(dx*1.35,0,0),(0,0,-1.35*sign))
+            # The keyed pocket carries torque. The keeper must stop outward
+            # travel before the nominal engagement on the shaft is lost.
+            cap = shell["keeper"+suffix]
+            leg = shell["leg"+suffix]
+            horn = modules["horn"+suffix]
+            require(interference(shifted(leg,(dx*(m.CAP_GAP+.1),0,0)),cap)>EPS,
+                    "Retainer misses hub")
+            require(interference(shifted(horn,(dx*.5,0,0)),leg)>EPS,"Open horn pocket")
+            slack = m.CAP_GAP + (m.HORN_SEAT-m.HORN_FACE) + m.PLAY
+            engagement = 13.3-(m.HORN_FACE-5)
+            require(slack < engagement,"Nominal spline could disengage")
+    for board in (modules["regulator"],power_parts(59.69,26.67)["regulator"]):
+        for arm in m.power_snaps():
+            dx = 1 if arm.BoundBox.Center.x > m.C else -1
+            tip = arm.common(box(0,m.W,170,m.PWR_BACK-m.PWR_T-.35,0,m.H))
+            moved = shifted(board,(0,-1.3,0))
+            require(interference(tip,moved)>EPS,"Regulator not captured")
+            require(interference(shifted(tip,(dx*1.0,0,0)),moved)<EPS,"Power latch travel")
+    print("Release paths: 4 lid, 2 hatch, 16 ear, 8 keeper and 4 power catches")
+
+
 def fit(shell, modules):
     all_items = shell | modules
     for name, part in all_items.items():
@@ -224,40 +294,35 @@ def fit(shell, modules):
               m.USB_Z-13,m.USB_Z+13)
     clearance("USB access upright", usb, all_items)
     chassis = {"chassis":shell["chassis"]}
-    # Lower the soldered carrier 3.5 mm forward of its seats. Otherwise some
-    # solder tails can hit the two upper bosses on the way down. Fit risers later.
-    lead = 3.5
-    clearance("PCB top insertion",
-              box(m.PCB_X,m.PCB_X+96,m.PCB_Y-lead-12,m.PCB_BACK-lead+3,m.PCB_Z,m.H+60),
-              chassis)
-    clearance("PCB seating",box(m.PCB_X,m.PCB_X+96,m.PCB_Y-lead-12,m.PCB_BACK,
-                                m.PCB_Z,m.PCB_Z+58),chassis)
-    tails = Part.makeCompound([cy(.75,m.PCB_BACK-lead,m.PCB_BACK+3,x,z) for x,z in m.PINS])
-    clearance("solder travel",tails,chassis)
-    sockets = {k:v for k,v in modules.items() if k.endswith("_header") or
-               k.startswith(("esp_","mic_","servo_plug","oled_socket","j1"))}
-    for x,z in m.MOUNTS:
-        clearance("PCB driver",cy(2.7,-10,m.PCB_Y,x,z),chassis)
-        clearance("PCB head insertion",cy(2.3,-10,m.PCB_Y,x,z),sockets)
-        clearance("PCB pilot",cy(1.05,m.PCB_BACK,m.PCB_BACK+4.5,x,z),chassis)
-    for sy in m.AXLES:
-        for sign in (-1,1):
-            pilot = cx(.9,-2.5,5.2,sy,m.CASE_Z+sign*m.EAR_PITCH/2)
-            for gauge in m.both(pilot):
-                clearance("SG90 ear",gauge,all_items)
-    # Fastener clearance through skins and *separate* checks of pilot bore depth.
-    for name, pilot, path in [
-        ("front_panel", (m.SKIN,9.9),(-1,m.SKIN)),
-        ("rear_panel", (m.D-9.9,m.REAR),(m.REAR,m.D+1))]:
-        for x,z in m.PANEL_HOLES:
-            clearance(name+" pilot",cy(1.28,*pilot,x,z),chassis)
-            clearance(name+" clearance",cy(1.6,*path,x,z),{name:shell[name]})
-    for x,y in m.LID_HOLES:
-        clearance("lid pilot",cz(1.28,m.H-6.9,m.H,x,y),chassis)
-        clearance("lid clearance",cz(1.6,m.H,m.H+4,x,y),{"lid":shell["top_lid"]})
-    for x,z in m.PWR_HOLES:
-        clearance("power through bolt",cy(1.55,m.PWR_BACK-2,m.D+1,x,z),all_items)
-        clearance("power screw head",cy(2.9,m.PWR_BACK-4.6,m.PWR_BACK-1.6,x,z),all_items)
+    # Seat the carrier vertically with only the headers fitted. Include all
+    # actual plated-hole tails and the connector footprints along the drop.
+    x,y,b = m.PCB_X,m.PCB_Y,m.PCB_BACK
+    clearance("PCB insertion",box(x,x+96,y,b,m.PCB_Z,135),chassis)
+    for x,z in m.PINS:
+        clearance("solder travel",box(x-.75,x+.75,b,b+3,z-.75,135),chassis)
+    for key,part in modules.items():
+        if key.endswith("_header") or key.startswith(("esp_a","esp_b","mic_","servo_plug","oled_socket","j1")):
+            q = part.BoundBox
+            clearance(key+" insertion",box(q.XMin,q.XMax,q.YMin,q.YMax,q.ZMin,135),chassis)
+    for rail in m.both(m.end_rail()):
+        for shape in (rail,m.swap_ends(rail)):
+            clearance("T-slot slide",shifted(shape,(0,0,12)),chassis)
+    # A full upward prism for each feature sliding with an end plate.
+    for key in ("oled","glass","oled_wire"):
+        q = modules[key].BoundBox
+        clearance(key+" slide",box(q.XMin,q.XMax,q.YMin,q.YMax,q.ZMin,110),
+                  {"front":shell["front_panel"]})
+    for key in (*camera_parts(),*power_parts(),"oled","glass","oled_wire"):
+        q = modules[key].BoundBox
+        clearance(key+" on panel",box(q.XMin,q.XMax,q.YMin,q.YMax,q.ZMin,135),chassis)
+    for key in ("carrier","oled","front_panel","rear_panel"):
+        require(interference(shifted(all_items[key],(0,0,1.)),shell["top_lid"])>EPS,
+                key+" not held down by lid")
+    for name in ("front_panel","rear_panel"):
+        dy = -1. if name=="front_panel" else 1.
+        require(interference(shifted(shell[name],(0,dy,0)),shell["chassis"])>EPS,
+                name+" misses T slot shoulders")
+    check_locks(shell,modules)
     check_snaps(shell["front_panel"],modules)
     spaces = wiring_spaces()
     for name, volume in spaces.items():
@@ -265,8 +330,8 @@ def fit(shell, modules):
     no_overlap(product(((k,v) for k,v in spaces.items() if k.startswith("camera")),
                        ((k,v) for k,v in spaces.items() if k.startswith("OLED"))))
     # Free volume in front of the carrier connectors for servicing the two harnesses.
-    clearance("camera access",box(9,17,34,m.PCB_Y-17,31,57),all_items)
-    clearance("OLED access",box(4,12,34,m.PCB_Y-18,13,28),all_items)
+    clearance("camera access",box(9,17,38,m.PCB_Y-17,31,57),all_items)
+    clearance("OLED access",box(4,12,39,m.PCB_Y-18,13,28),all_items)
     clearance("open wiring bay",box(18,96,21,m.PCB_Y-20,10,69),all_items)
     front_end = max(modules["sg90_front_"+s].BoundBox.YMax for s in ("left","right"))
     require(front_end < m.PCB_Y, "Front servo behind PCB")
@@ -274,13 +339,8 @@ def fit(shell, modules):
     for name in ("camera", "oled"):
         print(f"{name} PCB back to carrier: {m.PCB_Y-modules[name].BoundBox.YMax:.2f} mm")
     print(f"Camera plug to floor: {modules['camera_plug'].BoundBox.ZMin-m.FLOOR:.2f} mm")
-    clearance("power input leads",box(m.C+29.75,m.C+38,172,179,44,52),all_items)
+    clearance("power input leads",box(m.C+29.75,m.C+38,169,176,44,52),all_items)
     clearance("5V/GND sockets",box(m.C-11,m.C+23,156,m.PWR_BACK-11.6,35.5,40.6),all_items)
-    for x,z in m.DOOR_HOLES:
-        clearance("door screw",cy(1.6,m.REAR,m.D+4,x,z),all_items)
-        clearance("door pilot",cy(1.28,m.REAR-6.5,m.REAR,x,z),chassis)
-    for x,z in m.OLED_HOLES:
-        clearance("OLED bolt",cy(1.05,-1,m.OLED_SEAT+3,x,z),all_items)
 
     for a,b in (("microphone","esp32"), ("microphone","camera"), ("esp32","camera"),
                 ("glass","front_panel"), ("amplifier","chassis"), ("solder","chassis")):
@@ -288,8 +348,8 @@ def fit(shell, modules):
         print(f"{a} to {b}: {distance:.2f} mm")
         require(distance > .5, f"Insufficient clearance: {a}/{b}")
 
-    # A bounding cylinder encloses each leg for *all* rotations about X, even
-    # asynchronous motions. Bound non-circular edges by the entire foot rectangle.
+    # Over +/-90 degrees from feet down, the hub is the highest point:
+    # limb points have Z<=0 and |Y|<=11; the circular hub bounds their rise.
     radius = max(m.HUB_R, math.hypot(m.LEG_LEN,m.TOE))
     gap = m.AXLES[1]-m.AXLES[0]-2*radius
     require(gap > 1, "Leg sweep cylinders collide")
@@ -297,16 +357,14 @@ def fit(shell, modules):
         for side in ("left","right"):
             suffix = f"_{end}_{side}"
             leg = shell["leg"+suffix]
-            # The shaft projects into the coaxial through-hole. Keep only the
-            # guaranteed open core out of the swept material.
-            annulus = cx(radius,m.LEG_IN,m.LEG_OUT,0,0).cut(
-                cx(3.1,m.LEG_IN-1,m.LEG_OUT+1,0,0))
+            annulus = cx(radius,10.6,m.LEG_OUT,0,0).cut(cx(3.1,9,13.45,0,0))
+            annulus = annulus.common(box(9,22,-52,52,-52,m.HUB_R))
             sweep = m.on_axis(annulus,sy,side=="left")
             require(leg.cut(sweep).Volume < EPS, "Leg outside sweep bound")
             clearance("sweep"+suffix,sweep,{k:v for k,v in all_items.items()
                                             if k not in ("leg"+suffix,"horn"+suffix)})
-            # The horn turns with the leg. Its bore must clear the shaft at every angle.
-            disk = cx(19,m.HORN_FACE-5,m.HORN_FACE,0,0).cut(cx(2.5,m.HORN_FACE-6,13.35,0,0))
+            disk = cx(math.hypot(m.HORN_LEN,m.HORN_W/2)+.2,m.HORN_FACE-5,m.HORN_FACE,0,0)
+            disk = disk.cut(cx(2.5,m.HORN_FACE-6,13.35,0,0))
             horn_sweep = m.on_axis(disk,sy,side=="left")
             require(modules["horn"+suffix].cut(horn_sweep).Volume < EPS,"Horn outside sweep")
             clearance("horn sweep"+suffix,horn_sweep,{k:v for k,v in all_items.items()
@@ -339,6 +397,32 @@ def export_staging(output):
         stage.rmdir()
 
 
+def trial_plate(temp, files):
+    """Lay out one printed corner and all the parts to exercise a single servo."""
+    layout = [("corner_body",0,0), ("corner_end",30,0), ("corner_top",60,0),
+              ("keeper",90,0), ("ear_clip",0,62), ("ear_clip",60,62), ("leg",94,60)]
+    plate, footprints, volume = Mesh.Mesh(), [], 0.
+    for name,x,y in layout:
+        part = Mesh.Mesh(str(files[name]))
+        bounds = part.BoundBox
+        part.translate(x-bounds.XMin,y-bounds.YMin,-bounds.ZMin)
+        b = part.BoundBox
+        require(abs(b.ZMin)<.001, name+" above bed")
+        for other in footprints:
+            require(max(b.XMin-other.XMax,other.XMin-b.XMax,
+                        b.YMin-other.YMax,other.YMin-b.YMax)>=9.9, "Trial plate spacing")
+        footprints.append(b)
+        volume += part.Volume
+        plate.addMesh(part)
+    dest = temp / "DeskQuad_snap_test.stl"
+    plate.write(str(dest))
+    read = Mesh.Mesh(str(dest))
+    require(read.countComponents()==len(layout) and read.isSolid()
+            and not read.hasNonManifolds() and not read.hasSelfIntersections()
+            and abs(read.Volume-volume)<.1, "Trial plate readback")
+    print("Trial plate:",read.countComponents(),"parts",read.BoundBox)
+
+
 def export_checked(items):
     placed = m.assembly(items)
     hardware = components()
@@ -347,14 +431,17 @@ def export_checked(items):
     m.OUT.mkdir(exist_ok=True)
     with export_staging(m.OUT) as temp:
         samples = {"SG90_sample": m.servo_sample(items["chassis"]),
-                   "OV2640_sample": m.camera_sample(items["front_panel"],items["chassis"])}
+                   "OV2640_sample": m.camera_sample(items["front_panel"],items["chassis"]),
+                   **m.corner_samples(items)}
         no_overlap([(("OV2640_sample", samples["OV2640_sample"]), item)
                     for item in camera_parts().items()])
+        files = {}
         for name, shape in (items | samples).items():
             require(shape.isValid() and len(shape.Solids)==1, name+" must be a single solid")
             mesh = MeshPart.meshFromShape(Shape=m.for_print(name,shape),
                                           LinearDeflection=.05,AngularDeflection=.15,Relative=False)
             path = temp / (f"DeskQuad_{name}.stl" if name in samples else f"{PREFIX}_{name}.stl")
+            files[name] = path
             mesh.write(str(path))
             read = Mesh.Mesh(str(path))
             require(read.isSolid() and read.countComponents()==1 and not read.hasNonManifolds()
@@ -362,6 +449,7 @@ def export_checked(items):
             require(abs(read.Volume/shape.Volume-1)<.003 and abs(read.BoundBox.ZMin)<.001,
                     name+" STL volume or print orientation")
             print(f"{name:15s} {read.CountFacets:6d} triangles {read.Volume/1000:6.2f} cm^3")
+        trial_plate(temp, files)
         path = temp / f"{PREFIX}.step"
         export_step(path,placed)
         actual = Part.read(str(path))
@@ -381,9 +469,29 @@ def export_checked(items):
             os.replace(file, m.OUT / file.name)
 
 
+def check_position_offsets(shell, delta=.2):
+    """Probe alignment errors independently. This is not a material or shrink test."""
+    count = 0
+    for name, part in shell.items():
+        if name.startswith(("ear_clip", "keeper")):
+            axes = ((0,delta,0), (0,0,delta))
+        elif name in ("front_panel", "rear_panel", "top_lid", "battery_door"):
+            axes = ((delta,0,0),)
+        else:
+            continue
+        target = shell["rear_panel" if name=="battery_door" else "chassis"]
+        for axis, sign in product(axes, (-1,1)):
+            offset = tuple(v*sign for v in axis)
+            require(interference(shifted(part,offset),target)<EPS,
+                    f"{name} interferes at offset {offset}")
+            count += 1
+    print(f"{count} static fit checks at +/-{delta:.2f} mm")
+
+
 if __name__ == "__main__":
     # Check the larger outline in the dimension drawing and two plug lengths.
     shell = m.assembly(m.parts())
+    check_position_offsets(shell)
     for length, mic in ((12,14),(14,16)):
         sample = components(mic) | camera_parts(length) | power_parts(59.69,26.67)
         no_overlap(combinations((shell | sample).items(), 2))

@@ -49,7 +49,7 @@ VIN 和 3.3V 不接 J1。2P 排针没有防反，插之前按丝印核对。
 | 3 | OLED_SCL | I2C SCL，GPIO5 |
 | 4 | OLED_SDA | I2C SDA，GPIO4 |
 
-按[外壳装配说明](enclosure/README.md)将 OLED 固定在前盖内侧，屏幕朝外，
+按[外壳装配说明](enclosure/README.md)将 OLED 从上方滑入前盖内侧的导槽，合上顶盖限位。屏幕朝外，
 排针在上沿，用四芯线按引脚表连接底板。确认 1 脚对 1 脚。
 
 ## 2. OV2640/OV5640（两组 1×9 公排针，18 脚）

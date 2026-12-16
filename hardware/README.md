@@ -214,6 +214,6 @@ hardware/
 ## 9. 3D 外壳与四肢
 
 [DeskQuad 3D 模型与装配说明](enclosure/README.md) 提供 STEP 文件、打印件清单和安装步骤。机体含顶盖尺寸为 114 × 190 × 74 mm。主板元件面距前盖外表面 70 mm，前腿轴心位于主板前方 44 mm。
-摄像头靠两柱定位、四个侧扣固定，弯针朝下。OLED 在前盖用螺钉固定，两组线束分层接入载板。麦克风与载板之间预留 15 mm 净距。
-电源板固定在后盖，电池盒沿纵向抽取。打印前先试配 [OV2640 卡座](enclosure/preview/camera_snap.png)和 SG90，参见[机头走线](enclosure/preview/wiring.png)、[舱内布置](enclosure/preview/component_layout.png)和
+前后盖沿 T 槽插入，顶盖卡扣同时限制主板、OLED 和端盖上移。摄像头靠两柱定位、四个侧扣固定，弯针朝下。两组线束分层接入载板，麦克风与载板之间预留 15 mm 净距。
+电源板卡在后盖，电池门从两侧捏开。每台 SG90 用两只 U 形耳扣固定，每条腿由单臂舵盘驱动，外侧装 J 形防脱架。整机机械装配免螺丝。先用[机身角和单腿试装](enclosure/preview/snap_fit.png)核对卡扣及舵盘保持力。参见[机头走线](enclosure/preview/wiring.png)、[舱内布置](enclosure/preview/component_layout.png)和
 [带硬件包络的装配 STEP](enclosure/export/DeskQuad_FitCheck.step)。

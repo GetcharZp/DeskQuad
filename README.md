@@ -34,7 +34,7 @@ DeskQuad 是一款基于 ESP32-S3 构建的桌面四足机器人，集成表情�
 ## 硬件
 
 主控底板、原理图和嘉立创生产文件见 [hardware/README.md](./hardware/README.md)；
-3D 打印四足机身外壳与四肢（STEP/STL/参数化建模脚本）见
+免螺丝装配的 3D 打印外壳与四肢（STEP/STL、试装件和参数化建模脚本）见
 [hardware/enclosure/README.md](./hardware/enclosure/README.md)；
 OLED、OV2640（两组 1×9）、ESP32-S3、MAX98357、INMP441（两组 1×3）的
 排针/排母引脚定义见

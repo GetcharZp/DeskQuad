@@ -26,7 +26,7 @@ COLORS = {
     "inductor":"#bccfcd", "battery":"#efb650", "led":"#f8eb91",
     "sg90":"#257da2", "horn":"#ebf1eb", "oled":"#226877", "glass":"#122635",
     "solder":"#ced8dc", "amplifier":"#bd5462", "amp_terminal":"#cf6d70",
-    "usb":"#b8c5cb", "pcb_head":"#c8d0d2"
+    "usb":"#b8c5cb","ear_clip":"#ffbc47","keeper":"#1eaaa1"
 }
 
 
@@ -39,8 +39,10 @@ def rgb(hexcode):
 
 
 def read_steps():
-    keys = ["front_panel", "chassis", "rear_panel", "top_lid", "battery_door",
-            "leg_fl", "leg_fr", "leg_rl", "leg_rr"]
+    keys = ["front_panel", "chassis", "rear_panel", "top_lid", "battery_door"]
+    for end in ("front","rear"):
+        for side in ("left","right"):
+            keys.extend(f"{name}_{end}_{side}" for name in ("leg","keeper","ear_clip0","ear_clip1"))
     shell = Part.read(str(m.OUT / "DeskQuad_Robot.step")).Solids
     parts = dict(zip(keys,shell,strict=True))
     full = Part.read(str(m.OUT / "DeskQuad_FitCheck.step")).Solids
@@ -150,16 +152,16 @@ def layout(actors):
     d.line((74,197,1926,197),fill="#bbc9ce",width=2)
     for side, items in enumerate([
         [(31,181.2,326,"电源板","孔距 54.61 × 21.59"),
-         (5,164,530,"SG90 舵机","输出轴向外，偏心向下"),
+         (5,168,530,"SG90 舵机","上下各一只 U 形耳扣"),
          (37,121,745,"电池导轨","两侧上沿限制上下跳动"),
          (23,m.PCB_Y+.8,944,"主控底板","96 × 58，元件面朝机头"),
          (37,13,1230,"OV2640","双柱定位，四个侧扣固定")],
-        [(75,191.3,291,"电池门","卸下两颗螺钉向后抽出"),
+        [(75,191.3,291,"电池门","捏住两侧弹片，向后抽出"),
          (63,150,506,"双节电池盒","纵放 40.5 × 77.5 × 21.5"),
          (66,96,768,"扎带孔","集中固定电源线和舵机线"),
          (104,m.PCB_Y-12,980,"MAX98357","右侧预留功放空间"),
          (104,m.AXLES[0],1100,"前舵机","轴心位于主板前方 44 mm"),
-         (78,6,1250,"OLED","螺钉固定，排针朝上")]]):
+         (78,6,1250,"OLED","沿槽下滑，排针朝上")]]):
         for x,y,v,title,body in items:
             u0, v0 = 1000+(x-m.C)*5, 776+(95-y)*5
             u = 1530 if side else 466
@@ -186,14 +188,14 @@ def covers(actors):
     d.line((60,195,1780,195),fill="#bbc9ce",width=2)
     for col, (names, direction, center, title, lines) in enumerate([
         (power, (0,-1,0), (m.C,182,35.5), "后盖  /  电源板",
-         ["电池门上方的四根立柱，孔距 54.61 × 21.59 mm。",
+         ["孔距 54.61 × 21.59 mm，四柱定位，侧扣锁住板边。",
           "左侧为 DC 圆座，右侧为绿色输入端子。先接线，再合盖。",
           "下沿从左到右为 VIN、5V、3.3V、GND。",
           "只将 5V 和 GND 接主板 J1，外壳长孔供导线穿出。"]),
         (camera,(0,1,0),(m.C,10,35.5),"前盖  /  OV2640",
          ["镜头朝外，弯针朝下。图中蓝板为摄像头背面。",
           "两孔对准定位柱，按住板边，压入两侧四个卡扣。",
-          "下方灰色为短母头，先套入弯针，再固定模块。",
+          "先插弯针母头。OLED 从上方滑入，排针朝上。",
           "用母对母短线按信号接回 A、B 两列公针。"])]):
         x = 45+col*900
         label(d,x+15,254,title,34,INK,True)
@@ -272,9 +274,54 @@ def snaps(actors):
     page.save(HERE/"camera_snap.png")
 
 
+def fastening(parts):
+    """STEP details. The corner and servo cuts are the printable test pieces."""
+    corner = m.corner_samples(parts)
+    window = m.servo_sample(parts["chassis"])
+    def move(s, x=0, y=0, z=0):
+        copy = s.copy()
+        copy.translate(m.V(x,y,z))
+        return copy
+    def closeup(selection, direction, span, center, size):
+        group = {key:actor(key,solid) for key,solid in selection.items()}
+        return render(group,group,direction,span,center,size)
+    page = Image.new("RGB",(1960,1540),BG)
+    d = ImageDraw.Draw(page)
+    label(d,65,67,"DeskQuad    /    免螺丝装配",44,INK,True)
+    label(d,1895,68,"端盖、舵机和单腿试装",26,TEAL,False,"rm")
+    d.line((65,120,1895,120),fill="#bbc9ce",width=2)
+    end = {"front_panel":move(corner["corner_end"],z=13),"chassis":corner["corner_body"],
+           "top_lid":move(corner["corner_top"],z=30)}
+    ear = {"chassis":window, **{k:parts[k] for k in (
+        "sg90_front_left","ear_clip0_front_left","ear_clip1_front_left")}}
+    full = {**ear, **{k:parts[k] for k in ("horn_front_left","leg_front_left","keeper_front_left")}}
+    leg = {"leg":parts["leg_front_left"], "horn":move(parts["horn_front_left"],x=9)}
+    scenes = [
+        (end,(-1.,-.78,.49),123,(8,22,50),"端盖与顶盖","端盖沿 T 槽落到底，顶盖向下按至侧窗扣合。"),
+        ({"battery_door":parts["battery_door"]},(.42,-1,.52),58,(m.C,189,15),
+         "电池门内侧","下方两个插舌定位。拆卸时从壳外捏拢两翼，向后抽出。"),
+        (ear,(-1.,-.85,.33),76,(5,26,32),"舵机与 U 形耳扣","舵机从外侧推入，两只黄色耳扣跨过安装耳。"),
+        (full,(-.8,-1.25,.24),106,(-5,26,18),"腿与 J 形防脱架","舵盘就位后再装腿，最后从外侧插入绿色防脱架。")]
+    for i,(group,view,span,center,title,note) in enumerate(scenes):
+        x,y = 60+930*(i%2),150+680*(i//2)
+        label(d,x+8,y+24,f"0{i+1}   {title}",32,TEAL,True)
+        page.paste(closeup(group,view,span,center,(890,495)),(x,y+62))
+        label(d,x+8,y+607,note,26,INK)
+        if i==2:
+            page.paste(closeup({"ear_clip":parts["ear_clip1_front_left"]},
+                (-.1,-.25,1),35,(4,26,42.6),(228,200)),(x+655,y+80))
+            label(d,x+765,y+294,"耳扣 × 2",21,GRAY,False,"mm")
+        if i==3:
+            page.paste(closeup(leg,(1,-.74,.28),80,(-10,26,4),(235,290)),(x+640,y+70))
+            label(d,x+758,y+380,"腿内侧与单臂舵盘",21,GRAY,False,"mm")
+    page.save(HERE/"snap_fit.png")
+
+
 def main():
     HERE.mkdir(exist_ok=True)
-    actors = {k:actor(k,v) for k,v in read_steps().items()}
+    parts = read_steps()
+    fastening(parts)
+    actors = {k:actor(k,v) for k,v in parts.items()}
     center = (m.C,95,24)
     front_group = {"front_panel","oled","glass","oled_wire",*camera_parts()}
     views = [
