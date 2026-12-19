@@ -28,7 +28,7 @@
 | 安装孔 | 4 × 3.2mm NPTH，孔心 (5,19)/(91,19)/(5,67)，右上孔 (92.2,68.6) 避让 ESP32 |
 | 器件 | 15 个 |
 | 网络 | 28 个 |
-| 走线 | 215 段，12 个过孔 |
+| 走线 | 221 段，13 个过孔 |
 | DRC | 0 个错误 |
 
 电源走线在自动布线后统一到 35mil：`5V` 23 段全部 35mil；`GND` 舵机/
@@ -47,7 +47,9 @@ C1/C2 回路 35mil，功放/摄像头/OLED 侧仍有 10 段 10–20mil 密集区
 - **左上角**：OV2640/OV5640 摄像头两组 1×9 排针，A 在右 (10.08, 53.04)、
   B 在左 (7.54, 53.04)，整体旋转 180°让镜头朝板外；模块板身 24 × 32mm；
   INMP441 两组 1×3 排针在 (19.46, 56.19/63.81)，中心距 7.62mm。两者周围
-  不再放磁珠、上拉和本地电容。
+  不再放磁珠、上拉和本地电容。INMP441 圆形模块按实物丝印旋转 180° 直插，
+  顶层丝印画有 Ø12.6mm 圆圈外形、上下缺口和麦克风图标（图标在圆圈内偏右、
+  朝 ESP32 一侧），用来和模块上的印刷图标对齐确认方向。
 - **左边、OV2640 正下方**：OLED 竖插（约 2.29, 29.08, rot270），1 脚在上、
   4 脚在下，排针贴着左板边，屏幕朝板外。
 - **右边缘下方**：MAX98357 功放（约 87.20, 28.45）；C3（10µF）在功放左侧
@@ -67,7 +69,9 @@ C1/C2 回路 35mil，功放/摄像头/OLED 侧仍有 10 段 10–20mil 密集区
 ### 2.2 丝印
 
 顶层丝印只保留板名 `DeskQuad ©️ GetcharZp`（顶部居中）、插接件的 `1` 脚标记，
-以及 J1 旁边的 `5V` / `GND` 和 1 脚标记。底层丝印不再有 `2S BATTERY BOX` 和
+J1 旁边的 `5V` / `GND` 和 1 脚标记，以及 INMP441 圆形模块的外形圆圈、上下缺口
+和麦克风图标（由 `draw_mic_silk.mjs` 绘制）。INMP441_A/B 的位号和 1 脚标记挪到
+圆圈外侧，避免被模块盖住或压到 ESP32 天线丝印。底层丝印不再有 `2S BATTERY BOX` 和
 `2x M3 MOUNT`。J2 删除后，原来的 `1` / `2` 标记也已通过
 `REMOVED_SILK` 清掉。
 
@@ -91,7 +95,7 @@ OLED、MAX98357、C3、INMP441_A/B。摄像头是两组 1×9，麦克风是两�
 （80/155, 475），电源区在右上（J1/C1/C2 约 840–1055, 470），舵机在
 中左一排（110–350, 330），显示/音频区在中部（OLED 345,460、MAX98357
 450,465、C3 535,465、INMP441_A/B 700,485/430）；原来的“储能/去耦”
-两个框已删除，电源框改成右上 360×175。标题栏“审阅”填 `GetcharZp`，版本 1.3。
+两个框已删除，电源框改成右上 360×175。标题栏“审阅”填 `GetcharZp`，版本 1.4。
 
 > 器件库里的 DevKitC-1 符号会把 RST、GPIO3、GPIO29/30、GPIO31-34、TX/RX
 > 放在画布外，MAX98357 的 NC 3/4 脚也在画布外。`repairSymbolPins()` 会把
@@ -124,6 +128,7 @@ node hardware/pcb/place_pcb.mjs
 # 4.1 恢复手工调整过的丝印布局（新板或重新导入后必须跑；先 --dry-run 核对）
 node hardware/pcb/apply_pcb_silk.mjs --dry-run
 node hardware/pcb/apply_pcb_silk.mjs
+node hardware/pcb/draw_mic_silk.mjs
 
 # 改版重新布线前，先删掉旧的 1/2 层铜线和过孔，避免旧走线残留
 node hardware/pcb/eda.mjs exec "const lines=await eda.pcb_PrimitiveLine.getAll(); const ids=lines.filter(x=>[1,2].includes(x.getState_Layer())).map(x=>x.getState_PrimitiveId()); if(ids.length) await eda.pcb_PrimitiveLine.delete(ids); const vias=await eda.pcb_PrimitiveVia.getAllPrimitiveId(); if(vias.length) await eda.pcb_PrimitiveVia.delete(vias); return {lines:ids.length,vias:vias.length};"
@@ -171,6 +176,7 @@ node hardware/pcb/sync_pcb_silk.mjs
 | [`pcb_silk.mjs`](pcb_silk.mjs) | 手工丝印布局：板级文字、位号坐标、已删除清单 |
 | [`sync_pcb_silk.mjs`](sync_pcb_silk.mjs) | 从 `.epcb2` 源文件抓取当前丝印，覆盖 `pcb_silk.mjs` |
 | [`apply_pcb_silk.mjs`](apply_pcb_silk.mjs) | 按 `pcb_silk.mjs` 把丝印和位号位置写回 EasyEDA |
+| [`draw_mic_silk.mjs`](draw_mic_silk.mjs) | 顶层丝印画 INMP441 模块外形圆圈、缺口和麦克风图标，并挪开位号/1 脚标记 |
 | [`export_fab.mjs`](export_fab.mjs) | 导出 Gerber、BOM、坐标文件、原理图 PNG/PDF |
 | [`postprocess_fab.mjs`](postprocess_fab.mjs) | 转成嘉立创 UTF-8 CSV（BOM/CPL）；把内部料号覆盖成公开 LCSC 料号（C1~C3、排针/排母） |
 | [`clean_netlabels.mjs`](clean_netlabels.mjs) | 手动清理单页网络标签；`build_schematic.mjs` 已内置清理 |
@@ -243,8 +249,8 @@ DevKitC-1 的 2×22 连接器封装里，local +Y 一侧是天线的凸出（官
 ### 4.6 自动布线结果不是稳定的
 
 同样的布局和参数，连续两次 `autoRouting()` 可能得到不同的过孔数和
-GND 连通性。当前 15 器件版（2026-12-14 把 J1 换成 2P 排针、电源回路统一
-35mil 后）已验证版本是 215 段/12 过孔。结果以 `pcb_Drc.check()` 为 0 为准，必要时手工补线；
+GND 连通性。当前 15 器件版（2026-12-19 修正 INMP441 引脚并补外形丝印后）
+已验证版本是 221 段/13 过孔。结果以 `pcb_Drc.check()` 为 0 为准，必要时手工补线；
 文档里的段数会随后续重跑变化。
 
 ### 4.7 器件库符号有画布外引脚
@@ -291,6 +297,16 @@ M3 孔（5, 67）半径 1.6mm，摄像头模块本体压到孔的范围比上一
 先确认封装外形还在；被覆盖的话重跑一次这个脚本即可。删除旧图元后源文件
 里会留下几行空的 `POLY` 记录，这是客户端同步删除用的占位，不影响显示和
 DRC。
+
+### 4.10 INMP441 模块方向与引脚
+
+圆形 INMP441 模块的实物丝印（模块正视图）：一排 SCK / WS / L/R，另一排
+SD / VDD / GND，L/R 与 GND 是方形焊盘，麦克风图标在 SD/SCK 一侧。
+底板上 `INMP441_A` 在下（y=56.185）、`INMP441_B` 在上（y=63.805），
+模块旋转 180° 直插后对应：A 组 1/2/3 = L/R(GND) / WS / SCK(BCLK)，
+B 组 1/2/3 = GND / VDD(3V3) / SD。改线时注意 GND 原来靠 A2 经 35mil
+走线到 OV2640_A 1 脚再回 ESP32 44 脚；A2 改成 WS 后，B1 改接 OV2640_A 1 脚，
+并在底层 x=690mil 加了一条 35mil 的 GND 桥接到 A1，避免 GND 分成两个岛。
 
 ## 5. 后续改造
 

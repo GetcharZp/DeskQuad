@@ -24,7 +24,7 @@ ESP32-S3 插座、J1 2P 5V 输入排针、四路舵机、OLED、INMP441、MAX983
 | [`BOM_JLCPCB.csv`](production/BOM_JLCPCB.csv) | 嘉立创 BOM，含 LCSC 料号，共 15 个器件 |
 | [`CPL_JLCPCB.csv`](production/CPL_JLCPCB.csv) | SMT 坐标文件（只有 C1/C2/C3 三颗 SMD） |
 | [`PickAndPlace_All.csv`](production/PickAndPlace_All.csv) | 全部器件的坐标，手工焊接参考 |
-| [`DeskQuad-Carrier_Schematic.pdf`](production/DeskQuad-Carrier_Schematic.pdf) | A4 原理图 PDF（含标题栏，版本 1.3） |
+| [`DeskQuad-Carrier_Schematic.pdf`](production/DeskQuad-Carrier_Schematic.pdf) | A4 原理图 PDF（含标题栏，版本 1.4） |
 | [`DeskQuad-Carrier_Schematic.png`](production/DeskQuad-Carrier_Schematic.png) | 原理图 PNG（4096px，快速预览） |
 
 嘉立创下单参数：
@@ -85,8 +85,8 @@ ESP32-S3 插座、J1 2P 5V 输入排针、四路舵机、OLED、INMP441、MAX983
 | J1 | 2.54mm 2P 公排针 | 1 = 5V（模块 5V），2 = GND；杜邦线母对公接模块 5V/GND 母排 |
 | SERVO1–SERVO4 | 1×3 排针 | 1 = GND，2 = 5V，3 = SIG（Servo1–4） |
 | OLED | 1×4 母座 | 1 = GND，2 = 3V3，3 = SCL，4 = SDA（OLED） |
-| INMP441_A | 1×3 排针 | 1/2 = GND，3 = WS |
-| INMP441_B | 1×3 排针 | 1 = 3V3，2 = BCLK，3 = SD |
+| INMP441_A | 1×3 排针（下排） | 1 = GND（模块 L/R），2 = WS，3 = BCLK（模块 SCK） |
+| INMP441_B | 1×3 排针（上排） | 1 = GND，2 = 3V3（模块 VDD），3 = SD |
 | MAX98357 | 1×7 母座（BOM C5907841） | 1 = 5V，2 = GND，3/4 悬空，5 = DIN，6 = BCLK，7 = LRC（按实物模块确认） |
 | OV2640_A | 1×9 排针 | 1 = GND，2 = SCL，3 = SDA，4 = D0，5 = D2，6 = D4，7 = D6，8 = PCLK，9 = PWDN（PWDN 接地） |
 | OV2640_B | 1×9 排针 | 1 = 3V3，2 = VSYNC，3 = HREF，4 = RST（接 3V3），5 = D1，6 = D3，7 = D5，8 = D7，9 = FLASH（悬空） |
@@ -95,8 +95,10 @@ ESP32-S3 插座、J1 2P 5V 输入排针、四路舵机、OLED、INMP441、MAX983
 > `SIG / + / GND`，直接插会反。用杜邦线逐根接，或者按舵机线色
 > （橙=信号、红=5V、棕=GND）对应；不要凭插头方向硬插。
 >
-> INMP441 是两组 1×3 排母，中心距 7.62mm：A 组 1/2=GND、3=WS；
-> B 组 1=3V3、2=BCLK、3=SD。插之前按模块丝印核对 1 脚。
+> INMP441 圆形模块是两组 1×3 排母，中心距 7.62mm，按实物丝印旋转 180° 直插：
+> 下排 A 左→右对应模块 L/R(GND)、WS、SCK(BCLK)；上排 B 左→右对应 GND、
+> VDD(3V3)、SD。底板顶层丝印画出了模块圆圈外形和麦克风图标，插之前让模块上
+> 的麦克风图标与底板图标对齐（都在右侧、朝 ESP32）。
 >
 > 载板 OV2640_A/B 是两列 1×9 公针。照片中的弯针版摄像头固定在前盖，
 > 使用母对母短线按信号转接。当前固件要求摄像头自带时钟。安装方向和引脚表见
@@ -162,9 +164,9 @@ ESP32-S3 的两个 Type-C 口朝向主板右边缘。外壳右侧预留 18 × 30
    旁边。摄像头两组 1×9 的 A 在右、B 在左，中心坐标见第 2 节。
 6. **电源回路统一 35mil**：5V 全部 35mil；GND 舵机/C1/C2 回路 35mil，
    功放/摄像头/OLED 侧仍有 10 段 10–20mil 密集区分支；3V3 20–35mil；信号线
-   保持 10mil。最终 **215 段线、12 个过孔、DRC 0**。
+   保持 10mil。最终 **215 段线、12 个过孔、DRC 0**（2026-12-19 修正麦克风后为 221 段线、13 个过孔）。
 7. **原理图重排**：删除“储能/去耦”两个空框，只保留 ESP32、摄像头、
-   电源、舵机、显示/音频五个分区；版本 1.3。
+   电源、舵机、显示/音频五个分区；版本 1.4。
 8. **固件同步**：删除电池/电源电压的网页卡片、API 和采样代码；
    摄像头初始化时打开 SCCB 内部上拉。固件需要重新构建并 `uploadfs`。
 9. **ESP32 封装按实测重画**：鹿小班 N16R8 板身 57.15 × 27.94mm、排距 25.4mm、含天线
@@ -172,6 +174,10 @@ ESP32-S3 的两个 Type-C 口朝向主板右边缘。外壳右侧预留 18 × 30
    两组排针排距从 22.86 改到 **25.4mm**，1–44 编号不变，旧丝印删除。
    改完后再 `importChanges` 会被项目库里的旧封装覆盖，需要重跑一次
    `patch_esp32_pcb_footprint.mjs`（详见 [`pcb/README.md`](pcb/README.md) 4.9）。
+10. **修正 INMP441 引脚对应并加方向丝印**（2026-12-19，版本 1.4）：按圆形模块实物
+    丝印重新分配 A/B 两组网络（A：GND/WS/BCLK，B：GND/3V3/SD），模块旋转 180°
+    直插；底板顶层丝印补上 Ø12.6mm 模块外形、上下缺口和麦克风图标，位号与 1 脚
+    标记挪到圆圈外。同步微调麦克风区走线，最终 **221 段线、13 个过孔、DRC 0**。
 
 ## 7. 已知限制与建议
 
@@ -206,7 +212,7 @@ hardware/
 ```
 
 > EasyEDA 工程名仍是 `DeskQuad-Carrier-RevC`（客户端没有改名 API），
-> 生产文件名不再带版本号，版本由 git 管理；原理图标题栏版本为 1.3。
+> 生产文件名不再带版本号，版本由 git 管理；原理图标题栏版本为 1.4。
 
 设计数据、工程 UUID 和重新生成步骤见
 [`pcb/README.md`](pcb/README.md)。

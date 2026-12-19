@@ -21,7 +21,8 @@ export const PARTS = [
     { ref: 'SERVO3', lcsc: 'C9900010938', value: 'Servo3' },
     { ref: 'SERVO4', lcsc: 'C9900010938', value: 'Servo4' },
     { ref: 'OLED', lcsc: 'C7423131', value: 'OLED' },
-    // INMP441 模块是两组 1x3 排母，中心距 7.62mm；底板上用两组 1x3 排针
+    // INMP441 圆形模块（丝印 SCK/WS/L/R 与 SD/VDD/GND）是两组 1x3 排母，
+    // 中心距 7.62mm；底板上用两组 1x3 排针，模块旋转 180° 直插
     { ref: 'INMP441_A', lcsc: 'C9900010938', value: 'MIC A' },
     { ref: 'INMP441_B', lcsc: 'C9900010938', value: 'MIC B' },
     { ref: 'MAX98357', lcsc: 'C9900034497', value: 'MAX98357' },
@@ -96,9 +97,12 @@ export const NETS = {
     SERVO3: { 1: 'GND', 2: '5V', 3: 'SERVO3' },
     SERVO4: { 1: 'GND', 2: '5V', 3: 'SERVO4' },
     OLED: { 1: 'GND', 2: '3V3', 3: 'OLED_SCL', 4: 'OLED_SDA' },
-    // INMP441 两组 1x3：A 组 GND/GND/WS，B 组 3V3/BCLK/SD
-    INMP441_A: { 1: 'GND', 2: 'GND', 3: 'MIC_WS' },
-    INMP441_B: { 1: '3V3', 2: 'MIC_BCLK', 3: 'MIC_SD' },
+    // INMP441 圆形模块按实物丝印接线，模块相对底板旋转 180° 插装：
+    //   下排 A（左→右）L/R=GND、WS、SCK=BCLK
+    //   上排 B（左→右）GND、VDD=3V3、SD
+    // 模块麦克风图标朝右（ESP32 一侧），与底板丝印图标对齐
+    INMP441_A: { 1: 'GND', 2: 'MIC_WS', 3: 'MIC_BCLK' },
+    INMP441_B: { 1: 'GND', 2: '3V3', 3: 'MIC_SD' },
     // 按实物 MAX98357 模块确认：1=VIN，2=GND，5=DIN，6=BCLK，7=LRC；3/4 悬空
     MAX98357: { 1: '5V', 2: 'GND', 3: null, 4: null, 5: 'AMP_DIN', 6: 'AMP_BCLK', 7: 'AMP_LRC' },
     // OV2640 18 脚模块的两组 1x9：

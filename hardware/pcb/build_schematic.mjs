@@ -583,7 +583,7 @@ async function setTitleBlock(pageUuid, sourceFile) {
         const ids = [];
         if (fields.Drawed) ids.push({ id: fields.Drawed, value: 'GetcharZp' });
         if (fields.Reviewed) ids.push({ id: fields.Reviewed, value: 'GetcharZp' });
-        if (fields.Version) ids.push({ id: fields.Version, value: '1.3' });
+        if (fields.Version) ids.push({ id: fields.Version, value: '1.4' });
         await edaEval(`
             const items = ${JSON.stringify(ids)};
             for (const it of items) {
@@ -592,7 +592,7 @@ async function setTitleBlock(pageUuid, sourceFile) {
             await eda.sch_Document.save();
             return true;
         `);
-        console.log('  标题栏：审阅 GetcharZp，版本 1.3');
+        console.log('  标题栏：审阅 GetcharZp，版本 1.4');
     } catch (err) {
         console.log(`  标题栏更新失败：${err.message}`);
     }

@@ -27,10 +27,10 @@ export const ALIGN_MODES = {
 
 export const SILK_TEXTS = [
     { text: "DeskQuad ©️ GetcharZp", layer: 3, x: 49.022, y: 69.596, fontFamily: "黑体", fontSize: 60, lineWidth: 5, align: 'CENTER_MIDDLE', rotation: 0, mirror: false },
-    { text: "1", layer: 3, x: 14.91, y: 64.81, fontFamily: "default", fontSize: 12, lineWidth: 2, align: 'LEFT_BOTTOM', rotation: 0, mirror: false },
+    { text: "1", layer: 3, x: 14.5, y: 65.9, fontFamily: "default", fontSize: 12, lineWidth: 2, align: 'LEFT_BOTTOM', rotation: 0, mirror: false },
     { text: "1", layer: 3, x: 6.04, y: 63.2, fontFamily: "default", fontSize: 12, lineWidth: 2, align: 'LEFT_BOTTOM', rotation: 0, mirror: false },
     { text: "1", layer: 3, x: 12.64, y: 63.2, fontFamily: "default", fontSize: 12, lineWidth: 2, align: 'LEFT_BOTTOM', rotation: 0, mirror: false },
-    { text: "1", layer: 3, x: 14.91, y: 57.3, fontFamily: "default", fontSize: 12, lineWidth: 2, align: 'LEFT_BOTTOM', rotation: 0, mirror: false },
+    { text: "1", layer: 3, x: 14.5, y: 54.2, fontFamily: "default", fontSize: 12, lineWidth: 2, align: 'LEFT_BOTTOM', rotation: 0, mirror: false },
     { text: "1", layer: 3, x: 34.47, y: 40.2, fontFamily: "default", fontSize: 14, lineWidth: 2, align: 'LEFT_BOTTOM', rotation: 0, mirror: false },
     { text: "1", layer: 3, x: 4.5, y: 32.86, fontFamily: "default", fontSize: 12, lineWidth: 2, align: 'LEFT_BOTTOM', rotation: 0, mirror: false },
     { text: "GND", layer: 3, x: 14, y: 20.9, fontFamily: "default", fontSize: 16, lineWidth: 2, align: 'LEFT_BOTTOM', rotation: 0, mirror: false },
@@ -48,8 +48,8 @@ export const DESIGNATORS = {
     "C2": { x: 46.88, y: 28.5, rotation: 0, fontSize: 45, lineWidth: 6, align: 'LEFT_BOTTOM', mirror: false, visible: true },
     "C3": { x: 78.118, y: 27, rotation: 90, fontSize: 45, lineWidth: 6, align: 'LEFT_BOTTOM', mirror: false, visible: true },
     "ESP32-S3": { x: 61.468, y: 38.481, rotation: 360, fontSize: 45, lineWidth: 6, align: 'LEFT_BOTTOM', mirror: false, visible: true },
-    "INMP441_A": { x: 21.96, y: 57.454, rotation: 0, fontSize: 45, lineWidth: 6, align: 'LEFT_BOTTOM', mirror: false, visible: true },
-    "INMP441_B": { x: 21.96, y: 65.054, rotation: 0, fontSize: 45, lineWidth: 6, align: 'LEFT_BOTTOM', mirror: false, visible: true },
+    "INMP441_A": { x: 16, y: 52, rotation: 0, fontSize: 45, lineWidth: 6, align: 'LEFT_BOTTOM', mirror: false, visible: true },
+    "INMP441_B": { x: 16, y: 67.2, rotation: 0, fontSize: 45, lineWidth: 6, align: 'LEFT_BOTTOM', mirror: false, visible: true },
     "J1": { x: 9.271, y: 21.082, rotation: 90, fontSize: 45, lineWidth: 6, align: 'LEFT_BOTTOM', mirror: false, visible: true },
     "MAX98357": { x: 90.551, y: 24.795, rotation: 450, fontSize: 45, lineWidth: 6, align: 'LEFT_BOTTOM', mirror: false, visible: true },
     "OLED": { x: 1.016, y: 21.971, rotation: 360, fontSize: 45, lineWidth: 6, align: 'LEFT_BOTTOM', mirror: false, visible: true },
